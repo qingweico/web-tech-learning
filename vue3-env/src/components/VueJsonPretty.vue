@@ -1,6 +1,6 @@
 <template>
   <div>
-    <el-button @click="refresh" :icon="Refresh" size="small" plain>刷新</el-button>
+    <el-button @click="refresh" :icon="Refresh" size="small" plain :loading="loading">刷新</el-button>
 
     <div v-if="loading" style="margin-top: 10px;">加载中...</div>
     <vue-json-pretty v-else
