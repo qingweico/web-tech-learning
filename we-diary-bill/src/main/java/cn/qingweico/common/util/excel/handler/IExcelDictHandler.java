@@ -15,7 +15,7 @@ public interface IExcelDictHandler {
      * @param value 属性值
      * @return
      */
-    public String toName(String dict, Object obj, String name, Object value);
+    String toName(String dict, Object obj, String name, Object value);
 
     /**
      * 从名称翻译到值
@@ -26,6 +26,6 @@ public interface IExcelDictHandler {
      * @param value 属性值
      * @return
      */
-    public String toValue(String dict, Object obj, String name, Object value);
+    String toValue(String dict, Object obj, String name, Object value);
 
 }

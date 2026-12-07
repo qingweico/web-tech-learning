@@ -10,10 +10,13 @@ import java.util.Map;
 /**
  * 账单记录服务接口
  *
- * @author zqw
- * @date 2025/01/XX
+ * @author zhouqingwei
  */
 public interface IBillRecordService extends IService<BillRecord> {
+
+    boolean saveRecord(BillRecord record);
+
+    boolean updateRecord(BillRecord record, String userId);
 
     /**
      * 统计近N天的收入和支出

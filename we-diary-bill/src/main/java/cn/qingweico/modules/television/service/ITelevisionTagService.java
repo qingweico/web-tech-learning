@@ -8,8 +8,7 @@ import java.util.List;
 /**
  * 观影标签服务接口
  *
- * @author zqw
- * @date 2025/01/XX
+ * @author zhouqingwei
  */
 public interface ITelevisionTagService extends IService<TelevisionTag> {
 

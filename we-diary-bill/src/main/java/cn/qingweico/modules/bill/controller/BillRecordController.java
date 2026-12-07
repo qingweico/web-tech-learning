@@ -3,6 +3,9 @@ package cn.qingweico.modules.bill.controller;
 import cn.qingweico.common.api.vo.Result;
 import cn.qingweico.common.aspect.annotation.AutoLog;
 import cn.qingweico.common.system.base.controller.SuperController;
+import cn.qingweico.common.util.excel.entity.params.ExportParams;
+import cn.qingweico.common.util.excel.web.entity.vo.NormalExcelConstants;
+import cn.qingweico.common.util.excel.web.view.EasypoiSingleExcelView;
 import cn.qingweico.modules.bill.entity.BillRecord;
 import cn.qingweico.modules.bill.service.IBillRecordService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -14,6 +17,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.ModelAndView;
 
 import javax.annotation.Resource;
 import java.util.Arrays;
@@ -22,8 +26,7 @@ import java.util.Date;
 /**
  * 账单记录 Controller
  *
- * @author zqw
- * @date 2025/01/XX
+ * @author zhouqingwei
  */
 @Slf4j
 @Api(tags = "账单记录管理")
@@ -43,6 +46,32 @@ public class BillRecordController extends SuperController<BillRecord> {
     public Result<IPage<BillRecord>> queryPageList(BillRecord billRecord,
                                                    @RequestParam(name = "pageNo", defaultValue = "1") Integer pageNo,
                                                    @RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize) {
+        LambdaQueryWrapper<BillRecord> queryWrapper = buildRecordQuery(billRecord);
+        Page<BillRecord> page = new Page<>(pageNo, pageSize);
+        IPage<BillRecord> pageList = billRecordService.page(page, queryWrapper);
+        return Result.ok(pageList);
+    }
+
+    @AutoLog(value = "账单记录-导出")
+    @ApiOperation(value = "账单记录-导出")
+    @GetMapping("/exportXls")
+    public ModelAndView exportXls(BillRecord billRecord,
+                                  @RequestParam(name = "selections", required = false) String selections) {
+        LambdaQueryWrapper<BillRecord> queryWrapper = buildRecordQuery(billRecord);
+        if (StringUtils.isNotBlank(selections)) {
+            queryWrapper.in(BillRecord::getId, Arrays.asList(selections.split(",")));
+        }
+
+        ModelAndView view = new ModelAndView(new EasypoiSingleExcelView());
+        view.addObject(NormalExcelConstants.FILE_NAME, "账单记录");
+        view.addObject(NormalExcelConstants.CLASS, BillRecord.class);
+        view.addObject(NormalExcelConstants.PARAMS,
+                new ExportParams("账单记录", "导出人:" + getLoginUser().getRealname(), "导出信息"));
+        view.addObject(NormalExcelConstants.DATA_LIST, billRecordService.list(queryWrapper));
+        return view;
+    }
+
+    private LambdaQueryWrapper<BillRecord> buildRecordQuery(BillRecord billRecord) {
         LambdaQueryWrapper<BillRecord> queryWrapper = new QueryWrapper<BillRecord>().lambda();
         queryWrapper.eq(BillRecord::getUserId, getUserId());
         queryWrapper.eq(billRecord.getBillType() != null, BillRecord::getBillType, billRecord.getBillType())
@@ -50,9 +79,7 @@ public class BillRecordController extends SuperController<BillRecord> {
                 .eq(StringUtils.isNotBlank(billRecord.getPayment()), BillRecord::getPayment, billRecord.getPayment())
                 .orderByDesc(BillRecord::getBillTime)
                 .orderByDesc(BillRecord::getCreated);
-        Page<BillRecord> page = new Page<>(pageNo, pageSize);
-        IPage<BillRecord> pageList = billRecordService.page(page, queryWrapper);
-        return Result.ok(pageList);
+        return queryWrapper;
     }
 
     /**
@@ -73,8 +100,9 @@ public class BillRecordController extends SuperController<BillRecord> {
             if (billRecord.getBillTime() == null) {
                 billRecord.setBillTime(now);
             }
-            billRecordService.save(billRecord);
-            return Result.ok("添加成功！");
+            return billRecordService.saveRecord(billRecord) ? Result.ok("添加成功！") : Result.error("添加失败");
+        } catch (IllegalArgumentException e) {
+            return Result.error(e.getMessage());
         } catch (Exception e) {
             log.error("账单记录-添加失败", e);
             return Result.error("添加失败：" + e.getMessage());
@@ -89,17 +117,16 @@ public class BillRecordController extends SuperController<BillRecord> {
     @PutMapping(value = "/edit")
     public Result<?> edit(@RequestBody BillRecord billRecord) {
         try {
-            BillRecord existRecord = billRecordService.getById(billRecord.getId());
-            if (existRecord == null || !existRecord.getUserId().equals(getUserId())) {
-                return Result.error("无权限编辑此账单！");
-            }
+            String userId = getUserId();
             billRecord.setLastUpd(new Date());
-            billRecord.setLastUpdBy(getUserId());
-            billRecordService.updateById(billRecord);
-            return Result.ok("编辑成功！");
+            billRecord.setLastUpdBy(userId);
+            return billRecordService.updateRecord(billRecord, userId)
+                    ? Result.ok("编辑成功！") : Result.error("账单不存在或无权编辑");
+        } catch (IllegalArgumentException e) {
+            return Result.error(e.getMessage());
         } catch (Exception e) {
             log.error("账单记录-编辑失败", e);
-            return Result.error("编辑失败：" + e.getMessage());
+            return Result.error("编辑失败");
         }
     }
 

@@ -23,8 +23,7 @@ import java.util.List;
 /**
  * 观影分类控制器
  *
- * @author zqw
- * @date 2025/01/XX
+ * @author zhouqingwei
  */
 @Slf4j
 @Api(tags = "观影分类管理")

@@ -11,8 +11,7 @@ import java.util.Map;
 /**
  * 账单记录 Mapper 接口
  *
- * @author zqw
- * @date 2025/01/XX
+ * @author zhouqingwei
  */
 public interface BillRecordMapper extends BaseMapper<BillRecord> {
 

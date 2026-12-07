@@ -15,7 +15,7 @@ import java.util.Set;
  * 用户表 服务类
  * </p>
  *
- * @Author scott
+ * @author zhouqingwei
  * @since 2018-12-20
  */
 public interface ISysUserService extends IService<SysUser> {
@@ -123,8 +123,8 @@ public interface ISysUserService extends IService<SysUser> {
 	Result checkUserIsEffective4Mobile(SysUser sysUser);
 
 	/*** 功能描述: 所有岗亭的账户名
-	 * @Author: lcy
-	 * @Date: 2021/11/8
+	 * @author zhouqingwei
+	 * @date 2021-11-08
 	 */
 	List<SysUser> getGangTing();
 

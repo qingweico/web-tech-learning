@@ -6,8 +6,7 @@ import cn.qingweico.modules.television.entity.TelevisionCategory;
 /**
  * 观影分类 Mapper 接口
  *
- * @author zqw
- * @date 2025/01/XX
+ * @author zhouqingwei
  */
 public interface TelevisionCategoryMapper extends BaseMapper<TelevisionCategory> {
 }

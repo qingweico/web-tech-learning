@@ -41,7 +41,8 @@
     <!-- 操作按钮区域 -->
     <div class="table-operator">
       <a-button @click="handleAdd" type="primary" icon="plus">添加记录</a-button>
-      <a-button type="primary" icon="bar-chart" @click="handleStatistics">统计图表</a-button>
+      <a-button type="primary" icon="download" @click="handleExportXls('追剧记录')">导出</a-button>
+      <a-button v-if="statisticsPath" type="primary" icon="bar-chart" @click="handleStatistics">统计图表</a-button>
       <a-dropdown v-if="selectedRowKeys.length > 0">
         <a-menu slot="overlay" @click="handleMenuClick">
           <a-menu-item key="1">
@@ -78,7 +79,13 @@
         @change="handleTableChange"
       >
         <span slot="watchStatus" slot-scope="text">
-          <JDictSelectTag :value="String(text)" dict-code="watch_status" type="tag" disabled use-preset-color  />
+          <JDictSelectTag
+            :value="String(text)"
+            dict-code="watch_status"
+            type="tag"
+            :color-map="watchStatusColors"
+            disabled
+          />
         </span>
         <span slot="rating" slot-scope="text">
           <span v-if="text">{{ text }}分</span>
@@ -123,7 +130,9 @@ export default {
         list: '/television/record/list',
         delete: '/television/record/delete',
         deleteBatch: '/television/record/deleteBatch',
+        exportXlsUrl: '/television/record/exportXls',
       },
+      watchStatusColors: { 1: 'blue', 2: 'green' },
       categoryList: [],
       tagList: [],
       columns: [
@@ -196,6 +205,14 @@ export default {
     this.loadCategoryList()
     this.loadTagList()
   },
+  computed: {
+    statisticsPath() {
+      return ['/tv/statistics', '/television/statistics'].find(path => {
+        const route = this.$router.resolve(path).route
+        return route.path === path && route.matched.length > 0
+      })
+    },
+  },
   methods: {
     loadCategoryList() {
       getAllCategories().then((res) => {
@@ -221,7 +238,7 @@ export default {
       }
     },
     handleStatistics() {
-      this.$router.push({ path: '/television/statistics' })
+      this.$router.push(this.statisticsPath)
     },
   },
 }

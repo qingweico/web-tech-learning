@@ -27,6 +27,9 @@
       <div class="table-operator" style="border-top: 5px">
         <a-button @click="handleAdd" type="primary" icon="plus">添加</a-button>
         <a-button type="primary" icon="download" @click="handleExportXls('字典信息')">导出</a-button>
+        <a-upload accept=".xls,.xlsx" :showUploadList="false" :customRequest="handleImportExcel">
+          <a-button type="primary" icon="import">导入</a-button>
+        </a-upload>
       </div>
 
       <a-table
@@ -124,13 +127,8 @@
           list: "/sys/dict/list",
           delete: "/sys/dict/delete",
           exportXlsUrl: "sys/dict/exportXls",
-          importExcelUrl: "sys/dict/importExcel",
+          importExcelUrl: "/sys/dict/importExcel",
         },
-      }
-    },
-    computed: {
-      importExcelUrl: function () {
-        return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`;
       }
     },
     methods: {

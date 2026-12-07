@@ -5,9 +5,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.SecurityUtils;
 
 /**
- * @version 1.0
- * @author:  jdd尚岳
- * @date:  2021-02-18 18:16
+ * @author zhouqingwei
+ * @date 2021-02-18
  */
 @Slf4j
 public class LoginUserUtils {

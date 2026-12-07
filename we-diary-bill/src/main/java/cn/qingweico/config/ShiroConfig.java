@@ -20,9 +20,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * @author: Scott
- * @date: 2018/2/7
- * @description: shiro 配置类
+ * @author zhouqingwei
+ * @date 2018-02-07
+ * shiro 配置类
  */
 
 @Configuration
@@ -60,8 +60,6 @@ public class ShiroConfig {
 		filterChainDefinitionMap.put("/sys/getEncryptedString", "anon");
 		//校验用户是否存在
 		filterChainDefinitionMap.put("/sys/user/checkOnlyUser", "anon");
-		//用户更改密码
-		filterChainDefinitionMap.put("/sys/user/passwordChange", "anon");
 		//登录验证码
 		filterChainDefinitionMap.put("/auth/2step-code", "anon");
 		//图片预览不限制token

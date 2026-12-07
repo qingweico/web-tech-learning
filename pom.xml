@@ -31,5 +31,6 @@
 		<module>kafka</module>
 		<module>jpa</module>
         <module>we-diary-bill</module>
+		<module>bmqa</module>
     </modules>
 </project>

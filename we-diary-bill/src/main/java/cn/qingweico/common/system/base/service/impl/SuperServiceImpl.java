@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import java.util.Date;
 
 /**
- * @author 通用公工service
+ * @author zhouqingwei
  */
 @Service
 public class SuperServiceImpl<M extends JDDMapper<T>, T extends SuperEntity> extends ServiceImpl<M,T> implements ISuperService<T> {

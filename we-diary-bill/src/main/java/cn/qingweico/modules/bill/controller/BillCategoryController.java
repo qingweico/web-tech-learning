@@ -3,7 +3,6 @@ package cn.qingweico.modules.bill.controller;
 import cn.qingweico.common.api.vo.Result;
 import cn.qingweico.common.aspect.annotation.AutoLog;
 import cn.qingweico.common.system.base.controller.SuperController;
-import cn.qingweico.common.util.LoginUserUtils;
 import cn.qingweico.modules.bill.entity.BillCategory;
 import cn.qingweico.modules.bill.service.IBillCategoryService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -15,17 +14,18 @@ import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
+import org.apache.shiro.authz.annotation.RequiresRoles;
 
 import javax.annotation.Resource;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 账单分类控制器
  *
- * @author zqw
- * @date 2025/01/XX
+ * @author zhouqingwei
  */
 @Slf4j
 @Api(tags = "账单分类管理")
@@ -62,9 +62,13 @@ public class BillCategoryController extends SuperController<BillCategory> {
     @ApiOperation(value = "账单分类-根据类型查询", notes = "账单分类-根据类型查询")
     @GetMapping(value = "/listByType")
     public Result<List<BillCategory>> listByType(@RequestParam(name = "categoryType") Integer categoryType) {
-        String userId = getUserId();
-        List<BillCategory> list = billCategoryService.getCategoriesByType(categoryType, userId);
+        List<BillCategory> list = billCategoryService.getCategoriesByType(categoryType);
         return Result.ok(list);
+    }
+
+    @GetMapping("/canManage")
+    public Result<Boolean> canManage() {
+        return Result.ok(getCurrentSubject().hasRole("admin"));
     }
 
     /**
@@ -72,6 +76,7 @@ public class BillCategoryController extends SuperController<BillCategory> {
      */
     @AutoLog(value = "账单分类-添加")
     @ApiOperation(value = "账单分类-添加", notes = "账单分类-添加")
+    @RequiresRoles("admin")
     @PostMapping(value = "/add")
     public Result<?> add(@RequestBody BillCategory billCategory) {
         try {
@@ -92,13 +97,16 @@ public class BillCategoryController extends SuperController<BillCategory> {
      */
     @AutoLog(value = "账单分类-编辑")
     @ApiOperation(value = "账单分类-编辑", notes = "账单分类-编辑")
+    @RequiresRoles("admin")
     @PutMapping(value = "/edit")
     public Result<?> edit(@RequestBody BillCategory billCategory) {
         try {
             billCategory.setLastUpd(new Date());
             billCategory.setLastUpdBy(getUserId());
-            billCategoryService.updateById(billCategory);
-            return Result.ok("编辑成功！");
+            return billCategoryService.updateCategory(billCategory)
+                    ? Result.ok("编辑成功！") : Result.error("分类不存在");
+        } catch (IllegalArgumentException e) {
+            return Result.error(e.getMessage());
         } catch (Exception e) {
             log.error("账单分类-编辑失败", e);
             return Result.error("编辑失败：" + e.getMessage());
@@ -110,15 +118,10 @@ public class BillCategoryController extends SuperController<BillCategory> {
      */
     @AutoLog(value = "账单分类-通过id删除")
     @ApiOperation(value = "账单分类-通过id删除", notes = "账单分类-通过id删除")
+    @RequiresRoles("admin")
     @DeleteMapping(value = "/delete")
     public Result<?> delete(@RequestParam(name = "id") String id) {
-        try {
-            billCategoryService.removeById(id);
-            return Result.ok("删除成功！");
-        } catch (Exception e) {
-            log.error("账单分类-删除失败", e);
-            return Result.error("删除失败：" + e.getMessage());
-        }
+        return deleteBatch(id);
     }
 
     /**
@@ -126,17 +129,24 @@ public class BillCategoryController extends SuperController<BillCategory> {
      */
     @AutoLog(value = "账单分类-批量删除")
     @ApiOperation(value = "账单分类-批量删除", notes = "账单分类-批量删除")
+    @RequiresRoles("admin")
     @DeleteMapping(value = "/deleteBatch")
     public Result<?> deleteBatch(@RequestParam(name = "ids") String ids) {
         try {
             if (StringUtils.isBlank(ids)) {
                 return Result.error("参数错误");
             }
-            billCategoryService.removeByIds(Arrays.asList(ids.split(",")));
-            return Result.ok("批量删除成功！");
+            List<String> categoryIds = Arrays.stream(ids.split(",", -1)).map(String::trim).collect(Collectors.toList());
+            if (categoryIds.stream().anyMatch(String::isBlank)) {
+                return Result.error("参数错误");
+            }
+            return billCategoryService.deleteCategories(categoryIds)
+                    ? Result.ok("删除成功！") : Result.error("分类已变更，请刷新后重试");
+        } catch (IllegalArgumentException e) {
+            return Result.error(e.getMessage());
         } catch (Exception e) {
-            log.error("账单分类-批量删除失败", e);
-            return Result.error("批量删除失败：" + e.getMessage());
+            log.error("账单分类-删除失败", e);
+            return Result.error("删除失败");
         }
     }
 }

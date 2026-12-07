@@ -20,8 +20,7 @@ import java.util.Date;
 /**
  * 观影分类实体类
  *
- * @author zqw
- * @date 2025/01/XX
+ * @author zhouqingwei
  */
 @Data
 @TableName("television_category")

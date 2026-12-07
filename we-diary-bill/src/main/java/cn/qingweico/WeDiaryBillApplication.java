@@ -24,8 +24,8 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 /**
- * @author zqw
- * @date 2025/12/13
+ * @author zhouqingwei
+ * @date 2025-12-13
  */
 @Slf4j
 @SpringBootApplication

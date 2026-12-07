@@ -2,14 +2,12 @@ package cn.qingweico.common.system.query;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.ttl.TransmittableThreadLocal;
-import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.google.common.collect.ImmutableMap;
 import cn.qingweico.common.constant.CommonConstant;
 import cn.qingweico.common.system.util.JeecgDataAutorUtils;
 import cn.qingweico.common.system.util.JwtUtil;
 import cn.qingweico.common.util.DateUtil;
-import cn.qingweico.common.util.ReflectUtils;
 import cn.qingweico.common.util.SqlInjectionUtil;
 import cn.qingweico.common.util.oConvertUtils;
 import cn.qingweico.modules.system.entity.SysPermissionDataRule;
@@ -20,7 +18,6 @@ import org.springframework.util.NumberUtils;
 
 import java.beans.PropertyDescriptor;
 import java.io.UnsupportedEncodingException;
-import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.net.URLDecoder;
 import java.text.ParseException;
@@ -173,11 +170,6 @@ public class QueryGenerator {
             if (judgedIsUselessField(name) || !PropertyUtils.isReadable(searchObj, name)) {
                 return;
             }
-            Field originField = ReflectUtils.getAccessibleField(searchObj, name);
-            TableField tableField = originField.getAnnotation(TableField.class);
-//            if (tableField != null && !tableField.exist()) {
-//                return;
-//            }
 
             String type = typeCls.toString();
             // 添加 判断是否有区间值

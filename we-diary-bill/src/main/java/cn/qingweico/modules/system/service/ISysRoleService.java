@@ -8,7 +8,7 @@ import cn.qingweico.modules.system.entity.SysRole;
  * 角色表 服务类
  * </p>
  *
- * @Author scott
+ * @author zhouqingwei
  * @since 2018-12-19
  */
 public interface ISysRoleService extends IService<SysRole> {

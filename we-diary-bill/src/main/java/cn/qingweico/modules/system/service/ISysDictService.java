@@ -13,7 +13,7 @@ import java.util.List;
  * 字典表 服务类
  * </p>
  *
- * @Author zhangweijian
+ * @author zhouqingwei
  * @since 2018-12-28
  */
 public interface ISysDictService extends IService<SysDict> {

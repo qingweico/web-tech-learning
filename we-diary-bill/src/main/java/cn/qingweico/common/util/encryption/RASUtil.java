@@ -12,6 +12,8 @@ import java.security.spec.X509EncodedKeySpec;
  */
 public class RASUtil {
 
+    private static final String SIGNATURE_ALGORITHM = "SHA256withRSA";
+
     /**
      * @param info 需要签名的数据
      */
@@ -21,7 +23,7 @@ public class RASUtil {
         PrivateKey privateKey = kf.generatePrivate(priPKCS8);
         // 用私钥对信息生成数字签名
         java.security.Signature signet = java.security.Signature
-                .getInstance("SHA256withRSA");
+                .getInstance(SIGNATURE_ALGORITHM);
         signet.initSign(privateKey);
         signet.update(info.getBytes(StandardCharsets.UTF_8));
         // 对信息的数字签名
@@ -40,9 +42,9 @@ public class RASUtil {
         KeyFactory keyFactory = KeyFactory.getInstance("RSA");
         PublicKey pubKey = keyFactory.generatePublic(bobPubKeySpec);
         byte[] signed = Base64Helper.decryptBase64(sign);
-        java.security.Signature signetcheck = java.security.Signature.getInstance("MD5withRSA");
+        java.security.Signature signetcheck = java.security.Signature.getInstance(SIGNATURE_ALGORITHM);
         signetcheck.initVerify(pubKey);
-        signetcheck.update(info.getBytes());
+        signetcheck.update(info.getBytes(StandardCharsets.UTF_8));
         return signetcheck.verify(signed);
     }
 

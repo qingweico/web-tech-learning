@@ -13,7 +13,7 @@ import java.util.List;
  * 用户表 Mapper 接口
  * </p>
  *
- * @Author scott
+ * @author zhouqingwei
  * @since 2018-12-20
  */
 public interface SysUserMapper extends BaseMapper<SysUser> {
@@ -70,8 +70,8 @@ public interface SysUserMapper extends BaseMapper<SysUser> {
 	public SysUser getUserByEmail(@Param("email") String email);
 
 	/*** 功能描述: 查询管理员与岗亭人员的信息
-	 * @Author: lcy
-	 * @Date: 2021/11/29
+	 * @author zhouqingwei
+	 * @date 2021-11-29
 	 */
 	List<SysUser> getGangTing();
 

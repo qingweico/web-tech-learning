@@ -43,12 +43,22 @@
 	<select id="queryByUser" parameterType="Object"  resultMap="SysPermission">
 		   SELECT p.*
 		   FROM  sys_permission p
-		   WHERE exists(
+		   WHERE (
+		       (p.status = '1' AND (p.perms IS NULL OR p.perms = '') AND (
+		            (p.url = '/bill/category' AND p.menu_type = 1)
+		            OR EXISTS (
+		                SELECT 1 FROM sys_permission child
+		                WHERE child.parent_id = p.id AND child.url = '/bill/category'
+		                    AND child.menu_type = 1 AND child.del_flag = 0 AND child.status = '1'
+		            )
+		       ))
+		       OR EXISTS (
 		   		select a.id from sys_role_permission a
 		   		join sys_role b on a.role_id = b.id
 		   		join sys_user_role c on c.role_id = b.id
 		   		join sys_user d on d.id = c.user_id
 		   		where p.id = a.permission_id AND d.username = #{username,jdbcType=VARCHAR}
+		   )
 		   )
 		   and p.del_flag = 0
 		   order by p.sort_no ASC

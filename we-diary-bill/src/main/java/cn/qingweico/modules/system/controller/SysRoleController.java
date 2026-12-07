@@ -36,21 +36,23 @@ import org.apache.shiro.SecurityUtils;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.multipart.MultipartHttpServletRequest;
 import org.springframework.web.servlet.ModelAndView;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.shiro.authz.annotation.RequiresRoles;
+import org.springframework.dao.DuplicateKeyException;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.io.IOException;
 import java.util.*;
+import java.io.InputStream;
 
 /**
  * <p>
  * 角色表 前端控制器
  * </p>
  *
- * @Author scott
+ * @author zhouqingwei
  * @since 2018-12-19
  */
 @RestController
@@ -116,6 +118,7 @@ public class SysRoleController {
 	 * @param role
 	 * @return
 	 */
+	@RequiresRoles("admin")
 	@RequestMapping(value = "/add", method = RequestMethod.POST)
 	@OperationLogDetail(detail ="角色管理, 添加",level= LogLevelType.ONE,operationType = OperationType.INSERT,operationUnit = OperationUnit.USER)
 	public Result<SysRole> add(@RequestBody SysRole role) {
@@ -137,6 +140,7 @@ public class SysRoleController {
 	 * @param role
 	 * @return
 	 */
+	@RequiresRoles("admin")
 	@RequestMapping(value = "/edit", method = RequestMethod.PUT)
 	@OperationLogDetail(detail ="角色管理, 编辑",level= LogLevelType.ONE,operationType = OperationType.UPDATE,operationUnit = OperationUnit.USER)
 	public Result<SysRole> edit(@RequestBody SysRole role) {
@@ -168,6 +172,7 @@ public class SysRoleController {
 	 */
 	@CacheEvict(value= CacheConstant.LOGIN_USER_RULES_CACHE, allEntries=true)
 	@OperationLogDetail(detail ="角色管理, 删除",level= LogLevelType.ONE,operationType = OperationType.DELETE,operationUnit = OperationUnit.USER)
+	@RequiresRoles("admin")
 	@RequestMapping(value = "/delete", method = RequestMethod.DELETE)
 	public Result<SysRole> delete(@RequestParam(name="id",required=true) String id) {
 		Result<SysRole> result = new Result<SysRole>();
@@ -192,6 +197,7 @@ public class SysRoleController {
 	 */
 	@CacheEvict(value = CacheConstant.LOGIN_USER_RULES_CACHE, allEntries = true)
 	@OperationLogDetail(detail = "角色管理, 批量删除", level = LogLevelType.ONE, operationType = OperationType.DELETE, operationUnit = OperationUnit.USER)
+	@RequiresRoles("admin")
 	@RequestMapping(value = "/deleteBatch", method = RequestMethod.DELETE)
 	public Result<SysRole> deleteBatch(@RequestParam(name = "ids", required = true) String ids) {
 		Result<SysRole> result = new Result<SysRole>();
@@ -303,36 +309,35 @@ public class SysRoleController {
 	 * @param response
 	 * @return
 	 */
+	@RequiresRoles("admin")
 	@RequestMapping(value = "/importExcel", method = RequestMethod.POST)
-	public Result<?> importExcel(HttpServletRequest request, HttpServletResponse response) {
-		MultipartHttpServletRequest multipartRequest = (MultipartHttpServletRequest) request;
-		Map<String, MultipartFile> fileMap = multipartRequest.getFileMap();
-		for (Map.Entry<String, MultipartFile> entity : fileMap.entrySet()) {
-			// 获取上传文件对象
-			MultipartFile file = entity.getValue();
-			ImportParams params = ImportParams.builder().build();
-			params.setTitleRows(2);
-			params.setHeadRows(1);
-			params.setNeedSave(true);
-			try {
-				List<SysRole> listSysRoles = ExcelImportUtil.importExcel(file.getInputStream(), SysRole.class, params);
-				for (SysRole sysRoleExcel : listSysRoles) {
-					sysRoleService.save(sysRoleExcel);
-				}
-				return Result.ok("文件导入成功！数据行数: " + listSysRoles.size());
-			} catch (Exception e) {
-				log.error(e.getMessage(), e);
-				return Result.error("文件导入失败:" + e.getMessage());
-			} finally {
-				try {
-					file.getInputStream().close();
-				} catch (IOException e) {
-					log.error(e.getMessage(), e);
-				}
-			}
-		}
-		return Result.error("文件导入失败！");
-	}
+	public Result<?> importExcel(@RequestParam("file") MultipartFile file) {
+        ImportParams params = new ImportParams();
+        params.setTitleRows(2);
+        params.setHeadRows(1);
+        try (InputStream stream = file.getInputStream()) {
+            List<SysRole> roles = ExcelImportUtil.importExcel(stream, SysRole.class, params);
+            if (roles.isEmpty()) {
+                return Result.error("导入文件没有角色数据");
+            }
+            for (SysRole role : roles) {
+                if (StringUtils.isBlank(role.getRoleName()) || StringUtils.isBlank(role.getRoleCode())) {
+                    return Result.error("角色名称和角色编码不能为空");
+                }
+                role.setCreated(new Date());
+                role.setSignature(RASUtil.sign(role.getRoleName()));
+            }
+            if (!sysRoleService.saveBatch(roles)) {
+                return Result.error("保存角色失败");
+            }
+            return Result.ok("成功导入 " + roles.size() + " 个角色");
+        } catch (DuplicateKeyException e) {
+            return Result.error("导入文件中存在重复的角色编码");
+        } catch (Exception e) {
+            log.error("导入角色失败", e);
+            return Result.error("角色导入失败，请检查文件格式和内容");
+        }
+    }
 
 	/**
 	 * 查询数据规则数据

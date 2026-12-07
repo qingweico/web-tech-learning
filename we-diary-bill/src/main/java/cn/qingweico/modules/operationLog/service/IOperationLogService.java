@@ -4,7 +4,7 @@ import cn.qingweico.modules.operationLog.entity.OperationLog;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 /**
- * @author zqw
+ * @author zhouqingwei
  */
 public interface IOperationLogService extends IService<OperationLog> {
 

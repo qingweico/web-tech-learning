@@ -18,6 +18,7 @@ package cn.qingweico.common.util.excel.web.view;
 import cn.qingweico.common.util.excel.util.WebFilenameUtils;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Workbook;
+import org.springframework.web.servlet.view.AbstractView;
 
 import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletRequest;
@@ -28,7 +29,7 @@ import javax.servlet.http.HttpServletResponse;
  * @author JueYue
  *  2015年2月28日 下午1:41:05
  */
-public abstract class MiniAbstractExcelView extends PoiBaseView {
+public abstract class MiniAbstractExcelView extends AbstractView {
 
     private static final String CONTENT_TYPE = "text/html;application/vnd.ms-excel";
 

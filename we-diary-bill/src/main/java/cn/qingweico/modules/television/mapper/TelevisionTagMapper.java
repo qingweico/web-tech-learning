@@ -6,8 +6,7 @@ import cn.qingweico.modules.television.entity.TelevisionTag;
 /**
  * 观影标签 Mapper 接口
  *
- * @author zqw
- * @date 2025/01/XX
+ * @author zhouqingwei
  */
 public interface TelevisionTagMapper extends BaseMapper<TelevisionTag> {
 }

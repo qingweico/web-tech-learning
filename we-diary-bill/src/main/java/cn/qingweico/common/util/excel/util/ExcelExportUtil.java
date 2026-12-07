@@ -16,13 +16,9 @@
 package cn.qingweico.common.util.excel.util;
 
 import cn.qingweico.common.util.excel.entity.ExcelExportEntity;
-import cn.qingweico.common.util.excel.entity.TemplateExportParams;
 import cn.qingweico.common.util.excel.entity.enums.ExcelType;
 import cn.qingweico.common.util.excel.entity.params.ExportParams;
-import cn.qingweico.common.util.excel.export.ExcelBatchExportService;
 import cn.qingweico.common.util.excel.export.ExcelExportService;
-import cn.qingweico.common.util.excel.export.template.ExcelExportOfTemplateUtil;
-import cn.qingweico.common.util.excel.handler.IExcelExportServer;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
@@ -42,42 +38,9 @@ import java.util.Map;
 public final class ExcelExportUtil {
 
     public static       int    USE_SXSSF_LIMIT = 100000;
-    public static final String SHEET_NAME      = "sheetName";
 
     private ExcelExportUtil() {
     }
-
-    /**
-     * 大数据量导出
-     *
-     * @param entity      表格标题属性
-     * @param pojoClass   Excel对象Class
-     * @param server      查询数据的接口
-     * @param queryParams 查询数据的参数
-     */
-    public static Workbook exportBigExcel(ExportParams entity, Class<?> pojoClass,
-                                          IExcelExportServer server, Object queryParams) {
-        ExcelBatchExportService batchServer = new ExcelBatchExportService();
-        batchServer.init(entity, pojoClass);
-        return batchServer.exportBigExcel(server, queryParams);
-    }
-
-    /**
-     * 大数据量导出
-     *
-     * @param entity
-     * @param excelParams
-     * @param server      查询数据的接口
-     * @param queryParams 查询数据的参数
-     * @return
-     */
-    public static Workbook exportBigExcel(ExportParams entity, List<ExcelExportEntity> excelParams,
-                                          IExcelExportServer server, Object queryParams) {
-        ExcelBatchExportService batchServer = new ExcelBatchExportService();
-        batchServer.init(entity, excelParams);
-        return batchServer.exportBigExcel(server, queryParams);
-    }
-
 
     /**
      * @param entity    表格标题属性
@@ -130,59 +93,6 @@ public final class ExcelExportUtil {
                     (Class<?>) map.get("entity"), (Collection<?>) map.get("data"));
         }
         return workbook;
-    }
-
-    /**
-     * 导出文件通过模板解析,不推荐这个了,推荐全部通过模板来执行处理
-     *
-     * @param params    导出参数类
-     * @param pojoClass 对应实体
-     * @param dataSet   实体集合
-     * @param map       模板集合
-     * @return
-     */
-    @Deprecated
-    public static Workbook exportExcel(TemplateExportParams params, Class<?> pojoClass,
-                                       Collection<?> dataSet, Map<String, Object> map) {
-        return new ExcelExportOfTemplateUtil().createExcelByTemplate(params, pojoClass, dataSet,
-                map);
-    }
-
-    /**
-     * 导出文件通过模板解析只有模板,没有集合
-     *
-     * @param params 导出参数类
-     * @param map    模板集合
-     * @return
-     */
-    public static Workbook exportExcel(TemplateExportParams params, Map<String, Object> map) {
-        return new ExcelExportOfTemplateUtil().createExcelByTemplate(params, null, null, map);
-    }
-
-    /**
-     * 导出文件通过模板解析只有模板,没有集合
-     * 每个sheet对应一个map,导出到处,key是sheet的NUM
-     *
-     * @param params 导出参数类
-     * @param map    模板集合
-     * @return
-     */
-    public static Workbook exportExcel(Map<Integer, Map<String, Object>> map,
-                                       TemplateExportParams params) {
-        return new ExcelExportOfTemplateUtil().createExcelByTemplate(params, map);
-    }
-
-    /**
-     * 导出文件通过模板解析只有模板,没有集合
-     * 每个sheet对应一个list,按照数量进行导出排序,key是sheet的NUM
-     *
-     * @param params 导出参数类
-     * @param map    模板集合
-     * @return
-     */
-    public static Workbook exportExcelClone(Map<Integer, List<Map<String, Object>>> map,
-                                            TemplateExportParams params) {
-        return new ExcelExportOfTemplateUtil().createExcelCloneByTemplate(params, map);
     }
 
 }

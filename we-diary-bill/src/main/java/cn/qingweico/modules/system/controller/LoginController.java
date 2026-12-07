@@ -2,14 +2,12 @@ package cn.qingweico.modules.system.controller;
 
 import cn.hutool.core.util.ObjectUtil;
 import com.alibaba.fastjson.JSONObject;
-import com.google.code.kaptcha.Producer;
 import cn.qingweico.common.api.vo.Result;
 import cn.qingweico.common.aspect.annotation.LogLevelType;
 import cn.qingweico.common.aspect.annotation.OperationLogDetail;
 import cn.qingweico.common.aspect.annotation.OperationType;
 import cn.qingweico.common.aspect.annotation.OperationUnit;
 import cn.qingweico.common.constant.CommonConstant;
-import cn.qingweico.common.system.api.ISysBaseAPI;
 import cn.qingweico.common.system.util.JwtUtil;
 import cn.qingweico.common.system.vo.LoginUser;
 import cn.qingweico.common.util.CacheUtil;
@@ -44,7 +42,7 @@ import java.util.*;
 /**
  * 用户登录控制器
  *
- * @author
+ * @author zhouqingwei
  */
 @RestController
 @RequestMapping("/sys")
@@ -54,11 +52,7 @@ public class LoginController {
     @Resource
     private ISysUserService sysUserService;
     @Resource
-    private ISysBaseAPI sysBaseAPI;
-    @Resource
     private ISysLogService logService;
-    @Resource
-    private Producer producer;
     @Resource
     private CacheUtil cacheUtil;
 
@@ -107,16 +101,16 @@ public class LoginController {
             result.error500("该用户非法");
             return result;
         }
-//        try {
-//            if (!RASUtil.verifySign(sysUser.getSignature(), sysUser.getUsername())) {
-//                result.error500("该用户非法");
-//                return result;
-//            }
-//        } catch (Exception e) {
-//            log.error("用户非法登录---> {}", e.getMessage(), e);
-//            result.error500("该用户非法");
-//            return result;
-//        }
+        try {
+            if (!RASUtil.verifySign(sysUser.getSignature(), sysUser.getUsername())) {
+                result.error500("该用户非法");
+                return result;
+            }
+        } catch (Exception e) {
+            log.error("用户非法登录---> {}", e.getMessage(), e);
+            result.error500("该用户非法");
+            return result;
+        }
         //3. 校验用户名或密码是否正确
         String userpassword = PasswordUtil.encrypt(username, password, sysUser.getSalt());
         String syspassword = sysUser.getPassword();

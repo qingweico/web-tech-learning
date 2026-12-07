@@ -18,8 +18,6 @@ package cn.qingweico.common.util.excel.util;
 import cn.qingweico.common.util.excel.entity.params.ImportParams;
 import cn.qingweico.common.util.excel.entity.result.ExcelImportResult;
 import cn.qingweico.common.util.excel.exception.ExcelImportException;
-import cn.qingweico.common.util.excel.handler.IReadHandler;
-import cn.qingweico.common.util.excel.imports.sax.SaxReadExcel;
 import cn.qingweico.common.util.excel.service.impl.ExcelImportService;
 import org.apache.poi.util.IOUtils;
 import org.slf4j.Logger;
@@ -120,20 +118,6 @@ public class ExcelImportUtil {
         } finally {
             IOUtils.closeQuietly(in);
         }
-    }
-
-    /**
-     * Excel 通过SAX解析方法,适合大数据导入,不支持图片
-     * 导入 数据源本地文件,不返回校验结果 导入 字 段类型 Integer,Long,Double,Date,String,Boolean
-     *
-     * @param inputstream
-     * @param pojoClass
-     * @param params
-     * @param handler
-     */
-    public static void importExcelBySax(InputStream inputstream, Class<?> pojoClass,
-                                        ImportParams params, IReadHandler handler) {
-        new SaxReadExcel().readExcel(inputstream, pojoClass, params, handler);
     }
 
 }

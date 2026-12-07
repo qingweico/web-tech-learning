@@ -50,20 +50,12 @@ public interface CommonConstant {
      * 登录用户拥有权限缓存KEY前缀
      */
     String LOGIN_USER_CACHE_RULES_PERMISSION = "loginUser_cacheRules::Permissions_";
-    /**
-     * 登录用户令牌缓存KEY前缀 3600秒即是一小时
-     */
-    int TOKEN_EXPIRE_TIME = 3600;
 
     String PREFIX_USER_TOKEN = "prefix:user_token:";
     /**
      * echache 缓存名称 token
      */
     String TOKEN_CACHE_NAME = "token";
-    /**
-     * echache 缓存名称 captcha
-     */
-    String CAPTCHA_CACHE_NAME = "captcha";
     /**
      * 0:一级菜单
      */
@@ -76,22 +68,7 @@ public interface CommonConstant {
      * 2:按钮权限
      */
     Integer MENU_TYPE_2 = 2;
-    /**
-     * 通告对象类型(USER:指定用户, ALL:全体用户)
-     */
-    String MSG_TYPE_USER = "USER";
-    String MSG_TYPE_ALL = "ALL";
 
-    String HAS_SEND = "1";
-    /**
-     * 阅读状态(0未读, 1已读)
-     */
-    String HAS_READ_FLAG = "1";
-    String NO_READ_FLAG = "0";
-    /**
-     * 优先级(L低, M中, H高)
-     */
-    String PRIORITY_L = "L";
     String STATUS_1 = "1";
     Integer RULE_FLAG_0 = 0;
     Integer RULE_FLAG_1 = 1;

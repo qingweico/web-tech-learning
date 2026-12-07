@@ -8,10 +8,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.ClassPathResource;
 
 /**
- * @author pengbaoning
- * @version 1.0
- * @description: encache 配置
- * @date 2021/3/31 9:37
+ * @author zhouqingwei
+ * encache 配置
+ * @date 2021-03-31
  */
 
 @Configuration

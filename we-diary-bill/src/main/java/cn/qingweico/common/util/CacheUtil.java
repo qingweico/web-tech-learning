@@ -12,10 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * @author pengbaoning
- * @version 1.0
- * @description: encache 工具类
- * @date 2021/3/31 9:39
+ * @author zhouqingwei
+ * encache 工具类
+ * @date 2021-03-31
  */
 
 @Slf4j
@@ -37,7 +36,7 @@ public class CacheUtil {
 
     /**
      * List添加数据
-     * @author shangyue
+     * @author zhouqingwei
      * @param cacheName
      * param
      */
@@ -56,7 +55,7 @@ public class CacheUtil {
 
     /**
      * List获取数据
-     * @author shangyue
+     * @author zhouqingwei
      * @param cacheName
      */
     @SuppressWarnings("unchecked")
@@ -71,7 +70,7 @@ public class CacheUtil {
 
     /**
      * List删除数据
-     * @author shangyue
+     * @author zhouqingwei
      * @param cacheName
      * @param value
      *

@@ -14,8 +14,7 @@ import java.util.List;
 /**
  * 观影标签服务实现类
  *
- * @author zqw
- * @date 2025/01/XX
+ * @author zhouqingwei
  */
 @Slf4j
 @Service

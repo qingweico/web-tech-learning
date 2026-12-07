@@ -6,8 +6,8 @@ import cn.qingweico.modules.system.entity.SysPermission;
 import cn.qingweico.common.util.oConvertUtils;
 
 /**
- * @Author: scott
- * @Date: 2019-04-03
+ * @author zhouqingwei
+ * @date 2019-04-03
  */
 public class PermissionDataUtil {
 

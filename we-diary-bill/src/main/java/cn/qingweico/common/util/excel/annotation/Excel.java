@@ -180,6 +180,9 @@ public @interface Excel {
      */
     String enumImportMethod() default "";
 
+    /**
+     * 系统字典编码。导出时编码转文字，导入时文字转编码。
+     */
     String dicCode() default "";
 
 }

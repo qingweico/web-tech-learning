@@ -1,0 +1,587 @@
+/* 重置样式 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  /* 全局兜底字体 - 系统默认sans-serif字体 */
+  font-family:
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          "Roboto",
+          "Helvetica Neue",
+          "Arial",
+          sans-serif;
+
+  line-height: 1.6;
+  font-size: 14px;
+  color: #333;
+  background-color: #fff;
+  letter-spacing: 0.3px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 中文正文字体 - 适用于markdown段落 */
+.markdown-paragraph,
+p {
+  font-family:
+          "PingFang SC",           /* macOS/iOS */
+          "Hiragino Sans GB",      /* macOS */
+          "Microsoft YaHei",       /* Windows */
+          "Noto Sans CJK SC",      /* Linux/Android */
+          "Source Han Sans SC",    /* 开源中文字体 */
+          "WenQuanYi Micro Hei",   /* Linux */
+          "SimSun",                /* Windows备用 */
+          serif;                   /* 兜底serif字体 */
+  font-size: 15px;
+  line-height: 1.9;
+  text-align: justify;
+  text-justify: inter-ideograph;
+  margin-bottom: 1em;              /* 增加段落间距 */
+}
+/* 思考内容的特殊样式 */
+.reasoning-text .markdown-paragraph,
+.reasoning-text .thinking-paragraph,
+.reasoning-text p {
+  font-size: 13px !important;
+  color: #909399 !important;
+  line-height: 1.6 !important;
+}
+
+/* 段落间距优化 */
+.markdown-paragraph + .markdown-paragraph,
+p + p {
+  margin-top: 0.5em;               /* 段落间距 */
+}
+
+/* 英文数字字体 - 适用于标题和强调文本 */
+.markdown-h1,
+.markdown-h2,
+.markdown-h3,
+.markdown-h4,
+.markdown-h5,
+.markdown-h6,
+h1, h2, h3, h4, h5, h6 {
+  font-family:
+          "SF Pro Display",        /* macOS/iOS */
+          "SF Pro Text",           /* macOS/iOS */
+          "Segoe UI",              /* Windows */
+          "Roboto",                /* Android/Linux */
+          "Helvetica Neue",        /* macOS */
+          "Arial",                 /* 通用备用 */
+          sans-serif;              /* 系统兜底 */
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+/* 具体标题级别样式 */
+.markdown-h1, h1 {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 24px 0 16px 0;
+  color: #1a1a1a;
+  letter-spacing: -0.03em;
+}
+
+.markdown-h2, h2 {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 20px 0 14px 0;
+  color: #2c2c2c;
+  letter-spacing: -0.025em;
+}
+
+.markdown-h3, h3 {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 18px 0 12px 0;
+  color: #3a3a3a;
+  letter-spacing: -0.02em;
+}
+
+.markdown-h4, h4 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 16px 0 10px 0;
+  color: #4a4a4a;
+}
+
+.markdown-h5, h5 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 14px 0 8px 0;
+  color: #5a5a5a;
+}
+
+.markdown-h6, h6 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 12px 0 8px 0;
+  color: #6a6a6a;
+}
+
+/* 代码块字体 - 等宽字体 */
+pre,
+code,
+.markdown-inline-code {
+  font-family:
+          "SF Mono",               /* macOS */
+          "Monaco",                /* macOS */
+          "Consolas",              /* Windows */
+          "Liberation Mono",       /* Linux */
+          "Menlo",                 /* macOS */
+          "Courier New",           /* 通用 */
+          "Monaco",                /* 备用 */
+          monospace;               /* 系统等宽兜底 */
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+.markdown-inline-code {
+  border-radius: 3px;
+  font-size: 0.9em;
+  color: #d73a49;
+  letter-spacing: 0.02em;
+}
+pre > .markdown-inline-code{
+  background-color: #ffffff !important;
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* 代码块样式 */
+.code-block-container {
+  position: relative;
+  border-radius: 6px;
+  overflow-x: auto; /* 改为横向滚动，防止过长内容导致整个页面变宽 */
+  overflow-y: hidden;
+  background-color: #FAFAFA;
+  width: 100%;
+  box-sizing: border-box;
+  height: auto;
+  min-height: auto;
+  max-width: 100%; /* 确保容器不会超出父元素宽度 */
+}
+
+/* 重置外层code标签的样式，避免影响代码块高度 */
+.code-block-container > code[class*="language-"] {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  border-radius: 0 !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+.code-block-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center; /* 改为center，让内容垂直居中 */
+  padding: 6px 12px; /* 增加内边距，让头部更舒适 */
+  background-color: #FAFAFA;
+  color: #9b9ea0 !important;
+  font-size: 12px;
+  margin-bottom: 0;
+  height: 28px; /* 稍微增加高度 */
+  box-sizing: border-box;
+}
+
+.code-language {
+  color: #c5c0c0;
+  font-size: 12px;
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  font-weight: 500; /* 稍微加粗，提高可读性 */
+}
+
+/* 复制按钮样式增强 */
+.copy-btn {
+  background-color: transparent;
+  border: none;
+  color: #1890ff;
+  cursor: pointer;
+  font-size: 12px; /* 稍微增大字体 */
+  font-weight: 500;
+  padding: 2px 8px; /* 增加内边距 */
+  border-radius: 3px;
+  transition: all 0.2s;
+  min-width: 44px;
+  height: 20px; /* 调整高度 */
+  position: relative;
+  overflow: hidden;
+  border: 1px solid transparent;
+  box-sizing: border-box;
+  outline: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.copy-btn:hover {
+  background-color: rgba(24, 144, 255, 0.1);
+  border-color: rgba(24, 144, 255, 0.3);
+}
+
+.copy-btn:active {
+  background-color: rgba(24, 144, 255, 0.2);
+}
+
+.copy-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.copy-btn:focus {
+  outline: none;
+  border-color: #1890ff;
+}
+
+.copy-btn:before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: transparent;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.copy-btn span {
+  position: relative;
+  z-index: 2;
+}
+
+/* 代码块本身 */
+.hljs {
+  margin: 0;
+  padding: 16px 16px; /* 增加内边距，让代码内容有更好的阅读体验 */
+  font-size: 13px;
+  line-height: 1.6; /* 稍微增加行高，提高可读性 */
+  background-color: transparent !important;
+  word-break: break-word;
+  color: #333; /* 确保浅色模式下文本有颜色 */
+  min-height: auto;
+  height: auto;
+  box-sizing: border-box;
+  overflow-wrap: break-word;
+  white-space: pre-wrap; /* 保留换行和空格，但允许自动换行 */
+  max-width: none; /* 允许内容超出容器宽度，通过滚动条访问 */
+
+  /* 自定义内部code标签样式 */
+  code {
+    display: inline !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: none !important;
+    border-radius: 0 !important;
+    font-size: inherit !important;
+    line-height: inherit !important;
+    height: auto !important;
+    min-height: auto !important;
+    white-space: inherit !important; /* 继承父元素的white-space设置 */
+    word-break: inherit !important;
+    overflow-wrap: inherit !important;
+  }
+}
+
+/* 关键字 */
+.hljs .hljs-keyword {
+  color: #0000FF !important; /* 蓝色，用于关键字如class, function, if */
+}
+
+/* 注释 */
+.hljs .hljs-comment {
+  color: #008000 !important; /* 绿色，用于注释 */
+}
+
+/* 字符串 */
+.hljs .hljs-string {
+  color: #A31515 !important; /* 红褐色，用于字符串 */
+}
+
+/* 元数据/注解 */
+.hljs .hljs-meta {
+  color: #AF00DB !important; /* 紫色，用于元数据/注解如@Override */
+}
+
+/* 类名 */
+.hljs .hljs-title.class_ {
+  color: #267F99 !important; /* 青蓝色，用于类名 */
+}
+
+/* 函数名 */
+.hljs .hljs-title.function_ {
+  color: #795E26 !important; /* 棕色，用于函数名 */
+}
+
+/* 数字 */
+.hljs .hljs-number {
+  color: #098658 !important; /* 深绿色，用于数字 */
+}
+
+/* 变量 */
+.hljs .hljs-variable {
+  color: #001080 !important; /* 深蓝色，用于变量 */
+}
+
+/* 标签 */
+.hljs .hljs-tag {
+  color: #800000 !important; /* 暗红色，用于HTML/XML标签 */
+}
+
+/* 属性名 */
+.hljs .hljs-attr {
+  color: #FF0000 !important; /* 红色，用于HTML/XML属性 */
+}
+
+/* 模板变量 */
+.hljs .hljs-template-variable {
+  color: #0070C1 !important; /* 蓝色，用于模板变量 */
+}
+
+/* 高级代码块包装器 */
+.code-block-wrapper {
+  position: relative;
+  margin: 0;
+  background-color: #f8f8f8;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid #e8e8e8;
+
+  .code-block-header {
+    display: flex;
+    justify-content: flex-end;
+    padding: 1px 4px;
+    background-color: rgba(0, 0, 0, 0.05);
+    border-bottom: 1px solid #e0e0e0;
+    height: 20px;
+    line-height: 18px;
+
+    .copy-button {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px 6px;
+      font-size: 11px;
+      color: #666;
+      background: none;
+      border: 1px solid #ddd;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.3s;
+      height: 16px;
+      line-height: 14px;
+
+      &:hover {
+        color: #1890ff;
+        border-color: #1890ff;
+      }
+
+      i {
+        font-size: 12px;
+      }
+    }
+  }
+}
+hr{
+  border: 0;
+  border-top: 1px solid #e8e8e8 !important;
+}
+
+/* 代码块语言标记 */
+.code-block {
+  position: relative;
+
+  &::before {
+    content: attr(data-language);
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 0.2em 0.5em;
+    font-size: 0.8em;
+    color: #666;
+    background-color: #f0f0f0;
+    border-radius: 0 4px 0 4px;
+  }
+}
+
+
+.markdown-inline-code {
+  background-color: #f0f0f0;
+  border-radius: 2px;
+}
+
+/* LaTeX 公式样式 */
+.katex-display {
+  margin: 1.5em 0 !important;       /* 块级公式间距加大 */
+  text-align: center;
+}
+
+.katex {
+  font-size: 1.1em;
+  line-height: 1.7;
+}
+
+
+/* Element UI 主题覆盖 */
+.el-button--primary {
+  background-color: #1890ff;
+  border-color: #1890ff;
+
+  &:hover,
+  &:focus {
+    background-color: #40a9ff;
+    border-color: #40a9ff;
+  }
+}
+
+.el-input__inner,
+.el-textarea__inner {
+  &:hover,
+  &:focus {
+    border-color: #40a9ff;
+  }
+}
+
+/* 表格容器 - 处理横向滚动 */
+.markdown-table-container {
+  overflow-x: auto;                /* 横向滚动条 */
+  margin: 16px 0;
+  border-radius: 8px;
+}
+
+/* Markdown 表格样式 */
+.markdown-table-container .markdown-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 8px;
+  border: 1px solid #e1e4e8;
+  background-color: #fff;
+  font-size: 14px;                 /* 表格字体稍小 */
+  width: 100%;                     /* 与容器等宽 */
+  min-width: 600px;                /* 表格最小宽度 */
+  table-layout: auto;              /* 自动表格布局 */
+
+  th,
+  td {
+    border-right: 1px solid #e1e4e8;
+    border-bottom: 1px solid #e1e4e8;
+    padding: 8px 12px;             /* 恢复合适的内边距 */
+    text-align: left;
+    vertical-align: top;
+    background-color: inherit;
+    min-width: 100px;              /* 列最小宽度 */
+    word-wrap: break-word;          /* 长单词自动换行 */
+    overflow-wrap: break-word;
+    white-space: normal;           /* 允许内容换行 */
+  }
+
+  th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    color: #24292f;
+    border-bottom: 1px solid #e1e4e8;
+  }
+
+  /* 移除最后一个单元格的右边框，避免双重边框 */
+  th:last-child,
+  td:last-child {
+    border-right: none;
+  }
+
+  /* 移除最后一行单元格的下边框，避免双重边框 */
+  tr:last-child th,
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* 确保四个角的圆角不被遮挡 */
+  thead tr:first-child th:first-child {
+    border-top-left-radius: 8px;
+  }
+
+  thead tr:first-child th:last-child {
+    border-top-right-radius: 8px;
+  }
+
+  tbody tr:last-child td:first-child,
+  tfoot tr:last-child td:first-child {
+    border-bottom-left-radius: 8px;
+  }
+
+  tbody tr:last-child td:last-child,
+  tfoot tr:last-child td:last-child {
+    border-bottom-right-radius: 8px;
+  }
+}
+
+/* Markdown 列表样式 */
+.markdown-list {
+  margin: 12px 0;
+  padding-left: 20px;
+
+  li {
+    font-size: 15px;              /* 列表项字体稍小 */
+    line-height: 1.6;
+    margin-bottom: 4px;
+
+    &::marker {
+      font-size: 16px;            /* 点号/序号字体更小 */
+      color: #666;
+    }
+  }
+
+  /* 嵌套列表样式 */
+  ul, ol {
+    margin: 8px 0;
+  }
+}
+
+.el-dialog {
+  border-radius: 8px;
+
+  .el-dialog__header {
+    padding: 20px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .el-dialog__body {
+    padding: 24px;
+  }
+
+  .el-dialog__footer {
+    padding: 20px;
+    border-top: 1px solid #f0f0f0;
+  }
+}
+

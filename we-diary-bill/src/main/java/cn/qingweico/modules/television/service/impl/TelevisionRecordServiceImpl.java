@@ -1,7 +1,6 @@
 package cn.qingweico.modules.television.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import cn.qingweico.modules.television.entity.TelevisionRecord;
 import cn.qingweico.modules.television.entity.TelevisionRecordTag;
@@ -21,8 +20,7 @@ import java.util.stream.Collectors;
 /**
  * 追剧记录服务实现类
  *
- * @author zqw
- * @date 2025/01/XX
+ * @author zhouqingwei
  */
 @Slf4j
 @Service
@@ -34,7 +32,7 @@ public class TelevisionRecordServiceImpl extends ServiceImpl<TelevisionRecordMap
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean saveRecord(TelevisionRecord record) {
-        // 保存追剧记录
+        validateWatchDates(record.getStartTime(), record.getEndTime());
         boolean success = this.save(record);
         if (success && record.getTagIds() != null && !record.getTagIds().isEmpty()) {
             // 保存标签关联
@@ -46,19 +44,56 @@ public class TelevisionRecordServiceImpl extends ServiceImpl<TelevisionRecordMap
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateRecord(TelevisionRecord record) {
-        // 更新追剧记录
-        boolean success = this.updateById(record);
-        if (success) {
-            // 删除原有标签关联
-            LambdaQueryWrapper<TelevisionRecordTag> deleteWrapper = new QueryWrapper<TelevisionRecordTag>().lambda();
-            deleteWrapper.eq(TelevisionRecordTag::getRecordId, record.getId());
-            recordTagMapper.delete(deleteWrapper);
-            // 保存新的标签关联
-            if (record.getTagIds() != null && !record.getTagIds().isEmpty()) {
-                saveRecordTags(record.getId(), record.getTagIds(), record.getLastUpdBy());
-            }
+        TelevisionRecord existing = baseMapper.selectOne(new LambdaQueryWrapper<TelevisionRecord>()
+                .eq(TelevisionRecord::getId, record.getId())
+                .eq(TelevisionRecord::getCreatedBy, record.getLastUpdBy())
+                .last("FOR UPDATE"));
+        if (existing == null) {
+            return false;
         }
-        return success;
+        if (record.getStartTime() != null || record.getEndTime() != null) {
+            Date start = record.getStartTime() == null ? existing.getStartTime() : record.getStartTime();
+            Date end = record.getEndTime() == null ? existing.getEndTime() : record.getEndTime();
+            validateWatchDates(start, end);
+        }
+        record.setCreatedBy(null);
+        record.setCreated(null);
+        boolean updated = updateById(record);
+        if (updated && record.getTagIds() != null) {
+            recordTagMapper.delete(new LambdaQueryWrapper<TelevisionRecordTag>()
+                    .eq(TelevisionRecordTag::getRecordId, record.getId()));
+            saveRecordTags(record.getId(), record.getTagIds(), record.getLastUpdBy());
+        }
+        return updated;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean deleteRecords(List<String> ids, String userId) {
+        List<String> selectedIds = ids.stream().distinct().sorted().collect(Collectors.toList());
+        if (selectedIds.isEmpty() || selectedIds.stream().anyMatch(String::isBlank)) {
+            return false;
+        }
+        List<TelevisionRecord> records = baseMapper.selectList(new LambdaQueryWrapper<TelevisionRecord>()
+                .in(TelevisionRecord::getId, selectedIds)
+                .eq(TelevisionRecord::getCreatedBy, userId)
+                .orderByAsc(TelevisionRecord::getId)
+                .last("FOR UPDATE"));
+        if (records.size() != selectedIds.size()) {
+            return false;
+        }
+        recordTagMapper.delete(new LambdaQueryWrapper<TelevisionRecordTag>()
+                .in(TelevisionRecordTag::getRecordId, selectedIds));
+        if (baseMapper.deleteBatchIds(selectedIds) != selectedIds.size()) {
+            throw new IllegalStateException("追剧记录已变更，请刷新后重试");
+        }
+        return true;
+    }
+
+    private void validateWatchDates(Date start, Date end) {
+        if (start != null && end != null && end.before(start)) {
+            throw new IllegalArgumentException("结束时间不能早于开始时间");
+        }
     }
 
     /**

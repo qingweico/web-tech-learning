@@ -3,7 +3,7 @@ package cn.qingweico.modules.shiro.authc;
 import org.apache.shiro.authc.AuthenticationToken;
 
 /**
- * @author zqw
+ * @author zhouqingwei
  */
 public class JwtToken implements AuthenticationToken {
 

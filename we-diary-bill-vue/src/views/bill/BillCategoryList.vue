@@ -27,7 +27,7 @@
       </a-form>
     </div>
 
-    <div class="table-operator">
+    <div v-if="canManage" class="table-operator">
       <a-button @click="handleAdd" type="primary" icon="plus">添加分类</a-button>
       <a-dropdown v-if="selectedRowKeys.length > 0">
         <a-menu slot="overlay" @click="handleMenuClick">
@@ -55,11 +55,11 @@
         bordered
         size="middle"
         rowKey="id"
-        :columns="columns"
+        :columns="visibleColumns"
         :dataSource="dataSource"
         :pagination="ipagination"
         :loading="loading"
-        :rowSelection="{selectedRowKeys: selectedRowKeys, onChange: onSelectChange}"
+        :rowSelection="canManage ? {selectedRowKeys: selectedRowKeys, onChange: onSelectChange} : null"
         @change="handleTableChange"
       >
         <span slot="categoryType" slot-scope="text">
@@ -77,12 +77,13 @@
       </a-table>
     </div>
 
-    <bill-category-modal ref="modalForm" @ok="modalFormOk"></bill-category-modal>
+    <bill-category-modal v-if="canManage" ref="modalForm" @ok="modalFormOk"></bill-category-modal>
   </a-card>
 </template>
 
 <script>
 import BillCategoryModal from './modules/BillCategoryModal'
+import { getAction } from '@/api/manage'
 import { JeecgListMixin } from '@/mixins/JeecgListMixin'
 
 export default {
@@ -94,6 +95,7 @@ export default {
   data() {
     return {
       description: '这是分类管理页面',
+      canManage: false,
       url: {
         list: '/bill/category/list',
         delete: '/bill/category/delete',
@@ -134,6 +136,18 @@ export default {
         }
       ]
     }
+  },
+  computed: {
+    visibleColumns() {
+      return this.canManage ? this.columns : this.columns.filter(column => column.dataIndex !== 'action')
+    },
+  },
+  created() {
+    getAction('/bill/category/canManage').then(response => {
+      this.canManage = response.success && response.result === true
+    }).catch(() => {
+      this.canManage = false
+    })
   },
   methods: {
     handleMenuClick(e) {

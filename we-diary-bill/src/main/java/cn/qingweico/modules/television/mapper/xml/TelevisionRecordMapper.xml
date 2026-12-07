@@ -33,25 +33,21 @@
         ORDER BY watch_status
     </select>
 
-    <!-- 查询观看时长前十的影视（结束时间减去开始时间，单位：天） -->
+    <!-- 查询观看时长前十的影视（结束时间减去开始时间，单位：小时） -->
     <select id="selectTop10ByWatchDuration" resultType="java.util.Map">
         SELECT
             id,
             name,
             start_time,
             end_time,
-            CASE
-                WHEN end_time IS NOT NULL AND start_time IS NOT NULL
-                THEN DATEDIFF(end_time, start_time)
-                ELSE 0
-            END AS duration_days
+            ROUND(TIMESTAMPDIFF(SECOND, start_time, end_time) / 3600, 2) AS duration_hours
         FROM television_record
         WHERE start_time IS NOT NULL
-        AND end_time IS NOT NULL
+        AND end_time >= start_time
         <if test="userId != null and userId != ''">
             AND created_by = #{userId}
         </if>
-        ORDER BY duration_days DESC
+        ORDER BY duration_hours DESC, id ASC
         LIMIT 10
     </select>
 
@@ -120,7 +116,7 @@
         SELECT
             YEAR(created) AS `year`,
             MONTH(created) AS `month`,
-            CONCAT(YEAR(created), '-', LPAD(MONTH(created), 2, '0')) AS year_month,
+            CONCAT(YEAR(created), '-', LPAD(MONTH(created), 2, '0')) AS `year_month`,
             SUM(CASE WHEN watch_status = 2 THEN 1 ELSE 0 END) AS finished_count,
             SUM(CASE WHEN watch_status = 1 THEN 1 ELSE 0 END) AS watching_count,
             COUNT(*) AS total_count
@@ -135,7 +131,7 @@
         <if test="month != null">
             AND MONTH(created) = #{month}
         </if>
-        GROUP BY YEAR(created), MONTH(created)
+        GROUP BY YEAR(created), MONTH(created), `year_month`
         ORDER BY `year` DESC, `month` DESC
     </select>
 
@@ -144,7 +140,7 @@
         SELECT
             YEAR(created) AS `year`,
             WEEK(created, 1) AS `week`,
-            CONCAT(YEAR(created), '-', LPAD(WEEK(created, 1), 2, '0')) AS year_week,
+            CONCAT(YEAR(created), '-', LPAD(WEEK(created, 1), 2, '0')) AS `year_week`,
             SUM(CASE WHEN watch_status = 2 THEN 1 ELSE 0 END) AS finished_count,
             SUM(CASE WHEN watch_status = 1 THEN 1 ELSE 0 END) AS watching_count,
             COUNT(*) AS total_count
@@ -159,7 +155,7 @@
         <if test="week != null">
             AND WEEK(created, 1) = #{week}
         </if>
-        GROUP BY YEAR(created), WEEK(created, 1)
+        GROUP BY YEAR(created), WEEK(created, 1), `year_week`
         ORDER BY `year` DESC, `week` DESC
     </select>
 

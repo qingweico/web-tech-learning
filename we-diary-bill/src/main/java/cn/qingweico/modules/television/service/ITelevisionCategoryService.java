@@ -8,8 +8,7 @@ import java.util.List;
 /**
  * 观影分类服务接口
  *
- * @author zqw
- * @date 2025/01/XX
+ * @author zhouqingwei
  */
 public interface ITelevisionCategoryService extends IService<TelevisionCategory> {
 

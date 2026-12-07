@@ -9,10 +9,8 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.ThreadPoolExecutor;
 
 /**
- * @version 1.0
- * @Description:
- * @author:  jdd尚岳
- * @Date: 2022-03-07 22:05
+ * @author zhouqingwei
+ * @date 2022-03-07
  */
 @Configuration
 @EnableAsync

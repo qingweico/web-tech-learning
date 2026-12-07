@@ -1,8 +1,10 @@
 package cn.qingweico.common.util.excel.entity.params;
 
+import cn.qingweico.common.util.SpringContextUtils;
 import cn.qingweico.common.util.excel.handler.IExcelDataHandler;
 import cn.qingweico.common.util.excel.handler.IExcelDictHandler;
 import cn.qingweico.common.util.excel.handler.IExcelI18nHandler;
+import org.springframework.context.ApplicationContext;
 
 /**
  * 基础参数
@@ -35,6 +37,12 @@ public class ExcelBaseParams {
     }
 
     public IExcelDictHandler getDictHandler() {
+        if (dictHandler == null) {
+            ApplicationContext context = SpringContextUtils.getApplicationContext();
+            if (context != null) {
+                dictHandler = context.getBeanProvider(IExcelDictHandler.class).getIfUnique();
+            }
+        }
         return dictHandler;
     }
 

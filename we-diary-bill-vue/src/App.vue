@@ -26,23 +26,10 @@
       }
     },
     created () {
-      let that = this
       enquireScreen(deviceType => {
-        // tablet
-        if (deviceType === 0) {
-          that.$store.commit('TOGGLE_DEVICE', 'mobile')
-          that.$store.dispatch('setSidebar', false)
-        }
-        // mobile
-        else if (deviceType === 1) {
-          that.$store.commit('TOGGLE_DEVICE', 'mobile')
-          that.$store.dispatch('setSidebar', false)
-        }
-        else {
-          that.$store.commit('TOGGLE_DEVICE', 'desktop')
-          that.$store.dispatch('setSidebar', true)
-        }
-      });
+        const device = deviceType === 0 || deviceType === 1 ? 'mobile' : 'desktop'
+        this.$store.commit('TOGGLE_DEVICE', device)
+      })
       this.setTimer();
     }
   }

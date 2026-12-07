@@ -43,7 +43,6 @@
       </a>
     </span>
     <user-password
-      @loginOut="loginOut"
       ref="userPassword"
     ></user-password>
 

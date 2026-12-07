@@ -459,38 +459,20 @@ export const JeecgListMixin = {
       })
     },
     /* 导入 */
-    handleImportExcel(info) {
-      if (info.status !== 'uploading') {
-      }
-      if (info.file.status === 'done') {
-        let response = info.file.response
-        if (response.success || response.code === 200) {
-          this.$message.success(`${info.file.name} 文件上传成功`);
-          this.loadData();
+    handleImportExcel({ file, onSuccess, onError }) {
+      const data = new FormData()
+      data.append('file', file)
+      return postAction(this.url.importExcelUrl, data).then(response => {
+        if (!response.success) {
+          const message = response.message || '文件导入失败'
+          this.$message.error(message)
+          onError(new Error(message))
+          return
         }
-        if (info.file.response.code === 201) {
-          let {
-            message,
-            result: {
-              msg,
-              fileUrl,
-              fileName
-            }
-          } = info.file.response
-          let href = window._CONFIG['domianURL'] + fileUrl
-          this.$warning({
-            title: message,
-            content: (
-              <div>
-                <span>{msg}</span><br/>
-                <span>具体详情请 <a href={href} target="_blank" download={fileName}>点击下载</a> </span>
-              </div>
-            )
-          })
-        }
-      } else if (info.file.status === 'error') {
-        this.$message.error(`文件上传失败: ${info.file.msg} `);
-      }
+        onSuccess(response)
+        this.$message.success(response.message || '文件导入成功')
+        this.loadData()
+      }).catch(onError)
     },
     /* 图片预览 */
     getImgView(text) {

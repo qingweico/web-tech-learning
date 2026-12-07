@@ -1,11 +1,15 @@
 package cn.qingweico.modules.bill.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import cn.qingweico.modules.bill.entity.BillRecord;
 import cn.qingweico.modules.bill.mapper.BillRecordMapper;
 import cn.qingweico.modules.bill.service.IBillRecordService;
+import cn.qingweico.modules.bill.entity.BillCategory;
+import cn.qingweico.modules.bill.mapper.BillCategoryMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
@@ -14,12 +18,12 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * 账单记录服务实现类
  *
- * @author zqw
- * @date 2025/01/XX
+ * @author zhouqingwei
  */
 @Slf4j
 @Service
@@ -27,6 +31,58 @@ public class BillRecordServiceImpl extends ServiceImpl<BillRecordMapper, BillRec
 
     @Resource
     private BillRecordMapper billRecordMapper;
+
+    @Resource
+    private BillCategoryMapper billCategoryMapper;
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean saveRecord(BillRecord record) {
+        validateAmount(record.getAmount());
+        validateCategory(record.getCategoryId(), record.getBillType());
+        return save(record);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean updateRecord(BillRecord record, String userId) {
+        BillRecord existing = baseMapper.selectOne(new LambdaQueryWrapper<BillRecord>()
+                .eq(BillRecord::getId, record.getId())
+                .eq(BillRecord::getUserId, userId)
+                .last("FOR UPDATE"));
+        if (existing == null) {
+            return false;
+        }
+        if (record.getAmount() != null) {
+            validateAmount(record.getAmount());
+        }
+        String categoryId = record.getCategoryId() == null ? existing.getCategoryId() : record.getCategoryId();
+        Integer type = record.getBillType() == null ? existing.getBillType() : record.getBillType();
+        if (!Objects.equals(categoryId, existing.getCategoryId()) || !Objects.equals(type, existing.getBillType())) {
+            validateCategory(categoryId, type);
+        }
+        record.setUserId(null);
+        record.setCreatedBy(null);
+        record.setCreated(null);
+        return updateById(record);
+    }
+
+    private void validateAmount(BigDecimal amount) {
+        if (amount == null || amount.signum() <= 0 || amount.stripTrailingZeros().scale() > 2) {
+            throw new IllegalArgumentException("账单金额必须大于零且最多保留两位小数");
+        }
+    }
+
+    private void validateCategory(String categoryId, Integer type) {
+        if (categoryId == null || categoryId.isBlank() || type == null) {
+            throw new IllegalArgumentException("请选择账单类型和分类");
+        }
+        BillCategory category = billCategoryMapper.selectOne(new LambdaQueryWrapper<BillCategory>()
+                .eq(BillCategory::getId, categoryId).last("FOR UPDATE"));
+        if (category == null || !Objects.equals(category.getCategoryType(), type)) {
+            throw new IllegalArgumentException("账单分类不存在或与收支类型不匹配");
+        }
+    }
 
     @Override
     public List<Map<String, Object>> getStatisticsByDays(String userId, Integer days) {

@@ -54,6 +54,10 @@
       >导出
       </a-button>
 
+      <a-upload accept=".xls,.xlsx" :showUploadList="false" :customRequest="handleImportExcel">
+        <a-button type="primary" icon="import">导入</a-button>
+      </a-upload>
+
       <a-dropdown v-if="selectedRowKeys.length > 0">
         <a-menu slot="overlay" @click="handleMenuClick">
           <a-menu-item key="1">
@@ -254,13 +258,8 @@ export default {
         delete: '/sys/user/delete',
         deleteBatch: '/sys/user/deleteBatch',
         exportXlsUrl: '/sys/user/exportXls',
-        importExcelUrl: 'sys/user/importExcel'
+        importExcelUrl: '/sys/user/importExcel'
       }
-    }
-  },
-  computed: {
-    importExcelUrl: function () {
-      return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`
     }
   },
   methods: {

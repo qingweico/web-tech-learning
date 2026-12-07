@@ -23,7 +23,7 @@ import java.util.List;
  * 字典表 服务实现类
  * </p>
  *
- * @Author zhangweijian
+ * @author zhouqingwei
  * @since 2018-12-28
  */
 @Service

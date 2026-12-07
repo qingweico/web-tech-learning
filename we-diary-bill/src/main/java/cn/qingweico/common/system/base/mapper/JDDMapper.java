@@ -5,7 +5,7 @@ import cn.qingweico.common.system.base.entity.SuperEntity;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * @author jdd
+ * @author zhouqingwei
  */
 @Mapper
 public interface JDDMapper<T extends SuperEntity> extends BaseMapper<T> {

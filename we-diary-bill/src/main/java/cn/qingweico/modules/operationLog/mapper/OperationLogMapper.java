@@ -5,7 +5,7 @@ import cn.qingweico.modules.operationLog.entity.OperationLog;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 /**
- * @author zqw
+ * @author zhouqingwei
  */
 public interface OperationLogMapper extends BaseMapper<OperationLog> {
 

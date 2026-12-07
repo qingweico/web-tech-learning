@@ -17,7 +17,7 @@ import lombok.experimental.Accessors;
  * 字典表
  * </p>
  *
- * @Author zhangweijian
+ * @author zhouqingwei
  * @since 2018-12-28
  */
 @Data

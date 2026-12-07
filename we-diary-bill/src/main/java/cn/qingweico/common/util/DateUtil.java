@@ -29,7 +29,6 @@ public class DateUtil {
 	}
 	/**
 	 * @Title: string2Date
-	 * @Description:
 	 * @param dateString
 	 * @param df
 	 * @return 参数说明
@@ -159,13 +158,13 @@ public class DateUtil {
 	}
 	/**
 	* @Title: compareTime
-	* @Description: TODO(时间比较, 如果s>=e 返回true 否则返回false)
+	* TODO(时间比较, 如果s>=e 返回true 否则返回false)
 	* @param s
 	* @param e
 	* @return boolean
 	 * @throws ParseException
 	* @throws
-	* @author luguosui
+	* @author zhouqingwei
 	 */
 	public static boolean compareTime(String s, String e) throws ParseException {
 		if(sdfTime.parse(s)==null||sdfTime.parse(e)==null){
@@ -200,12 +199,12 @@ public class DateUtil {
 	}
 	/**
 	* @Title: compareDate
-	* @Description: TODO(日期比较, 如果s>=e 返回true 否则返回false)
+	* TODO(日期比较, 如果s>=e 返回true 否则返回false)
 	* @param s
 	* @param e
 	* @return boolean
 	* @throws
-	* @author luguosui
+	* @author zhouqingwei
 	 */
 	public static boolean compareDate(String s, String e) {
 		if(fomatDate(s)==null||fomatDate(e)==null){
@@ -216,12 +215,12 @@ public class DateUtil {
 
 	/**
 	* @Title: compareDay
-	* @Description: TODO(日期比较, 如果s>e 返回true 否则返回false)
+	* TODO(日期比较, 如果s>e 返回true 否则返回false)
 	* @param s
 	* @param e
 	* @return boolean
 	* @throws
-	* @author luguosui
+	* @author zhouqingwei
 	 */
 	public static boolean compareDay(String s, String e) {
 		if(fomatDate(s)==null||fomatDate(e)==null){
@@ -323,7 +322,6 @@ public class DateUtil {
 	public static int getDiffYear(String startTime,String endTime) {
 		DateFormat fmt = new SimpleDateFormat("yyyy-MM-dd");
 		try {
-			long aa=0;
 			int years=(int) (((fmt.parse(endTime).getTime()-fmt.parse(startTime).getTime())/ (1000 * 60 * 60 * 24))/365);
 			return years;
 		} catch (Exception e) {
@@ -337,7 +335,7 @@ public class DateUtil {
      * @param endDateStr
      * @return
      * long
-     * @author Administrator
+     * @author zhouqingwei
      */
     public static long getDaySub(String beginDateStr,String endDateStr){
         long day=0;

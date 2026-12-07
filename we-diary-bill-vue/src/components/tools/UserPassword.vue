@@ -115,13 +115,13 @@
             // console.log("修改密码提交数据",params)
             putAction(this.url,params).then((res)=>{
               if(res.success){
-                // console.log(res)
-                that.$message.success(res.message);
                 that.close();
-                that.$emit("loginOut")
+                that.$success({ title: res.message, content: "下次登录请使用新密码。" });
               }else{
                 that.$message.warning(res.message);
               }
+            }).catch(() => {
+              // 接口错误由请求拦截器提示。
             }).finally(() => {
               that.confirmLoading = false;
             })
@@ -131,7 +131,7 @@
       validateToNextPassword  (rule, value, callback) {
         const form = this.form;
         if (value && this.confirmDirty) {
-          form.validateFields(['confirm'], { force: true })
+          form.validateFields(['confirmpassword'], { force: true })
         }
         callback();
       },

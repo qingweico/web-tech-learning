@@ -11,6 +11,8 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
 
 /**
  * 全局异常处理器
@@ -43,9 +45,10 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler({UnauthorizedException.class, AuthorizationException.class})
+    @ResponseStatus(HttpStatus.FORBIDDEN)
     public Result<?> handleAuthorizationException(AuthorizationException e) {
         log.error(e.getMessage(), e);
-        return Result.noAuth("没有权限, 请联系管理员授权");
+        return Result.error(HttpStatus.FORBIDDEN.value(), "没有权限，请联系管理员授权");
     }
 
     @ExceptionHandler(AuthenticationException.class)

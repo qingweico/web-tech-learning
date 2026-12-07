@@ -5,7 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * sql注入处理工具类
  *
- * @author zhoujf
+ * @author zhouqingwei
  */
 @Slf4j
 public class SqlInjectionUtil {

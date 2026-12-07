@@ -5,7 +5,7 @@
   </span>
 
   <!-- 标签显示模式 -->
-  <a-tag v-else-if="tagType === 'tag'" :title="displayText" :color="tagColor" :class="textClass" :disabled="disabled">
+  <a-tag v-else-if="tagType === 'tag'" :title="displayText" :color="computedTagColor" :class="textClass" :disabled="disabled">
     {{ displayText }}
   </a-tag>
 

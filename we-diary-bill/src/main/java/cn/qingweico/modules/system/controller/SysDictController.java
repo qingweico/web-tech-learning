@@ -31,26 +31,33 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.multipart.MultipartHttpServletRequest;
 import org.springframework.web.servlet.ModelAndView;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.shiro.authz.annotation.RequiresRoles;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.util.*;
+import java.io.InputStream;
 
 /**
  * <p>
  * 字典表 前端控制器
  * </p>
  *
- * @Author zhangweijian
+ * @author zhouqingwei
  * @since 2018-12-28
  */
 @RestController
 @RequestMapping("/sys/dict")
 @Slf4j
 public class SysDictController {
+
+	@Resource
+	private TransactionTemplate transactionTemplate;
 
 	@Resource
 	private ISysDictService sysDictService;
@@ -297,41 +304,42 @@ public class SysDictController {
 	 * @param
 	 * @return
 	 */
+	@RequiresRoles("admin")
+	@CacheEvict(value = CacheConstant.DICT_CACHE, allEntries = true)
 	@RequestMapping(value = "/importExcel", method = RequestMethod.POST)
-	public Result<?> importExcel(HttpServletRequest request, HttpServletResponse response) {
-		MultipartHttpServletRequest multipartRequest = (MultipartHttpServletRequest) request;
-		Map<String, MultipartFile> fileMap = multipartRequest.getFileMap();
-		for (Map.Entry<String, MultipartFile> entity : fileMap.entrySet()) {
-			// 获取上传文件对象
-			MultipartFile file = entity.getValue();
-			ImportParams params = ImportParams.builder().build();
-			params.setTitleRows(2);
-			params.setHeadRows(2);
-			params.setNeedSave(true);
-			try {
-				List<SysDictPage> list = ExcelImportUtil.importExcel(file.getInputStream(), SysDictPage.class, params);
-				for (SysDictPage page : list) {
-					SysDict po = new SysDict();
-					BeanUtils.copyProperties(page, po);
-					if (page.getDelFlag() == null) {
-						po.setDelFlag(1);
-					}
-					sysDictService.saveMain(po, page.getSysDictItemList());
-				}
-				return Result.ok("文件导入成功！");
-			} catch (Exception e) {
-				log.error(e.getMessage(),e);
-				return Result.error("文件导入失败:"+e.getMessage());
-			} finally {
-				try {
-					file.getInputStream().close();
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
-			}
-		}
-		return Result.error("文件导入失败！");
-	}
+	public Result<?> importExcel(@RequestParam("file") MultipartFile file) {
+        ImportParams params = new ImportParams();
+        params.setTitleRows(2);
+        params.setHeadRows(2);
+        try (InputStream stream = file.getInputStream()) {
+            List<SysDictPage> pages = ExcelImportUtil.importExcel(stream, SysDictPage.class, params);
+            if (pages.isEmpty()) {
+                return Result.error("导入文件没有字典数据");
+            }
+            transactionTemplate.executeWithoutResult(status -> {
+                for (SysDictPage page : pages) {
+                    if (StringUtils.isBlank(page.getDictCode()) || StringUtils.isBlank(page.getDictName())) {
+                        throw new IllegalArgumentException("字典名称和字典编码不能为空");
+                    }
+                    if (sysDictService.count(new LambdaQueryWrapper<SysDict>().eq(SysDict::getDictCode, page.getDictCode())) > 0) {
+                        throw new IllegalArgumentException("字典编码已存在：" + page.getDictCode());
+                    }
+                    SysDict dictionary = new SysDict();
+                    BeanUtils.copyProperties(page, dictionary);
+                    dictionary.setDelFlag(0);
+                    sysDictService.saveMain(dictionary, page.getSysDictItemList());
+                }
+            });
+            return Result.ok("成功导入 " + pages.size() + " 个字典");
+        } catch (IllegalArgumentException e) {
+            return Result.error(e.getMessage());
+        } catch (DuplicateKeyException e) {
+            return Result.error("导入文件中存在重复的字典编码");
+        } catch (Exception e) {
+            log.error("导入字典失败", e);
+            return Result.error("字典导入失败，请检查文件格式和内容");
+        }
+    }
 
 	/**
 	 * 大数据量的字典表 走异步加载  即前端输入内容过滤数据

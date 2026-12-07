@@ -22,8 +22,7 @@ import java.util.List;
 /**
  * 追剧记录实体类
  *
- * @author zqw
- * @date 2025/01/XX
+ * @author zhouqingwei
  */
 @Data
 @TableName("television_record")

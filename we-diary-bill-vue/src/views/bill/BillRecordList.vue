@@ -123,7 +123,7 @@ export default {
         list: '/bill/record/list',
         delete: '/bill/record/delete',
         deleteBatch: '/bill/record/deleteBatch',
-        exportXlsUrl: '/bill/record/export',
+        exportXlsUrl: '/bill/record/exportXls',
       },
       categoryList: [],
       paymentList: [],

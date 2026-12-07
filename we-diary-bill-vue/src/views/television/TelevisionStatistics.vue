@@ -60,7 +60,7 @@
     <a-row :gutter="24" style="margin-top: 16px">
       <!-- 观看时长前十的影视 -->
       <a-col :span="12">
-        <a-card title="观看时长前十的影视（天）" :bordered="false">
+        <a-card title="观看时长前十的影视（小时）" :bordered="false">
           <div ref="top10DurationChart" style="width: 100%; height: 400px"></div>
         </a-card>
       </a-col>
@@ -271,7 +271,7 @@ export default {
         if (res.success && res.result) {
           const data = res.result
           const names = data.map((item) => item.name || '未知')
-          const durations = data.map((item) => item.duration_days || 0)
+          const durations = data.map((item) => Number(item.durationHours) || 0)
 
           const option = {
             color: ['#91cc75'],
@@ -297,11 +297,11 @@ export default {
             },
             yAxis: {
               type: 'value',
-              name: '观看时长（天）',
+              name: '观看时长（小时）',
             },
             series: [
               {
-                name: '观看时长',
+                name: '观看时长（小时）',
                 type: 'bar',
                 data: durations,
                 itemStyle: {
@@ -321,7 +321,7 @@ export default {
       getTop10CategoryStatistics().then((res) => {
         if (res.success && res.result) {
           const data = res.result
-          const names = data.map((item) => item.category_name || '未知')
+          const names = data.map((item) => item.categoryName || '未知')
           const counts = data.map((item) => item.count || 0)
 
           const option = {
@@ -394,14 +394,14 @@ export default {
             } else if (this.timeType === 'quarter') {
               xAxisData = data.map((item) => `${item.year}年Q${item.quarter}`)
             } else if (this.timeType === 'month') {
-              xAxisData = data.map((item) => item.year_month)
+              xAxisData = data.map((item) => item.yearMonth)
             } else if (this.timeType === 'week') {
               xAxisData = data.map((item) => `${item.year}年第${item.week}周`)
             }
 
             data.forEach((item) => {
-              finishedData.push(item.finished_count || 0)
-              watchingData.push(item.watching_count || 0)
+              finishedData.push(item.finishedCount || 0)
+              watchingData.push(item.watchingCount || 0)
             })
 
             const option = {

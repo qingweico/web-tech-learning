@@ -16,7 +16,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import java.util.Date;
 
 /**
- * @author zqw
+ * @author zhouqingwei
  */
 @Data
 @TableName("operation_log")

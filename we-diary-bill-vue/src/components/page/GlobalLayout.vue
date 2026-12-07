@@ -1,54 +1,36 @@
 <template>
   <a-layout class="layout" :class="[device]">
 
-    <template v-if="layoutMode === 'sidemenu'">
-      <a-drawer
-        v-if="device === 'mobile'"
-        :wrapClassName="'drawer-sider ' + navTheme"
-        placement="left"
-        @close="() => this.collapsed = false"
-        :closable="false"
-        :visible="collapsed"
-        width="200px"
-      >
-        <side-menu
-          mode="inline"
-          :menus="menus"
-          @menuSelect="menuSelect"
-          :theme="navTheme"
-          :collapsed="false"
-          :collapsible="true"></side-menu>
-      </a-drawer>
+    <side-menu
+      v-if="layoutMode === 'sidemenu'"
+      v-show="!isMobile()"
+      key="desktop-sidebar"
+      mode="inline"
+      :menus="menus"
+      @menuSelect="myMenuSelect"
+      :theme="navTheme"
+      :collapsed="!sidebarOpened"
+      :collapsible="true"
+    />
 
+    <a-drawer
+      v-if="isMobile()"
+      key="mobile-sidebar"
+      :wrapClassName="'drawer-sider ' + navTheme"
+      placement="left"
+      @close="closeDrawer"
+      :closable="false"
+      :visible="drawerOpen"
+      width="200px"
+    >
       <side-menu
-        v-else
         mode="inline"
         :menus="menus"
-        @menuSelect="myMenuSelect"
+        @menuSelect="closeDrawer"
         :theme="navTheme"
-        :collapsed="collapsed"
-        :collapsible="true"></side-menu>
-    </template>
-    <!-- 下次优化这些代码 -->
-    <template v-else>
-      <a-drawer
-        v-if="device === 'mobile'"
-        :wrapClassName="'drawer-sider ' + navTheme"
-        placement="left"
-        @close="() => this.collapsed = false"
-        :closable="false"
-        :visible="collapsed"
-        width="200px"
-      >
-        <side-menu
-          mode="inline"
-          :menus="menus"
-          @menuSelect="menuSelect"
-          :theme="navTheme"
-          :collapsed="false"
-          :collapsible="true"></side-menu>
-      </a-drawer>
-    </template>
+        :collapsible="true"
+      />
+    </a-drawer>
 
     <a-layout
       :class="[layoutMode, `content-width-${contentWidth}`]"
@@ -58,7 +40,7 @@
         :mode="layoutMode"
         :menus="menus"
         :theme="navTheme"
-        :collapsed="collapsed"
+        :collapsed="isMobile() ? drawerOpen : !sidebarOpened"
         :device="device"
         @toggle="toggle"
       />
@@ -98,7 +80,7 @@
     mixins: [mixin, mixinDevice],
     data() {
       return {
-        collapsed: false,
+        drawerOpen: false,
         activeMenu:{},
         menus: []
       }
@@ -112,8 +94,8 @@
       })
     },
     watch: {
-      sidebarOpened(val) {
-        this.collapsed = !val
+      device() {
+        this.closeDrawer()
       }
     },
     created() {
@@ -130,14 +112,15 @@
     methods: {
       ...mapActions(['setSidebar']),
       toggle() {
-        this.collapsed = !this.collapsed
-        this.setSidebar(!this.collapsed)
+        if (this.isMobile()) {
+          this.drawerOpen = !this.drawerOpen
+        } else {
+          this.setSidebar(!this.sidebarOpened)
+        }
         triggerWindowResizeEvent()
       },
-      menuSelect() {
-        if (!this.isDesktop()) {
-          this.collapsed = false
-        }
+      closeDrawer() {
+        this.drawerOpen = false
       },
       //update-begin-author:taoyan date:20190430 for:动态路由title显示配置的菜单title而不是其对应路由的title
       myMenuSelect(value){

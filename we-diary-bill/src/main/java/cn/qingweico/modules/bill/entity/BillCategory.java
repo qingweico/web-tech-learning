@@ -19,8 +19,7 @@ import java.util.Date;
 /**
  * 账单分类实体类
  *
- * @author zqw
- * @date 2025/01/XX
+ * @author zhouqingwei
  */
 @Data
 @TableName("bill_category")

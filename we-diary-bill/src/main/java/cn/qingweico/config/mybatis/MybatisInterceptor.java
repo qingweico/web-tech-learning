@@ -19,8 +19,8 @@ import java.util.Properties;
 /**
  * mybatis拦截器, 自动注入创建人、创建时间、修改人、修改时间
  *
- * @Author scott
- * @Date 2019-01-19
+ * @author zhouqingwei
+ * @date 2019-01-19
  */
 @Slf4j
 @Component
@@ -145,13 +145,8 @@ public class MybatisInterceptor implements Interceptor {
                     }
                     if ("lastUpd".equals(field.getName()) || "lastUpd".equals(field.getName())) {
                         field.setAccessible(true);
-                        Object local_updateDate = field.get(parameter);
-                        field.setAccessible(false);
-//						if (local_updateDate == null || local_updateDate.equals("")) {
-                        field.setAccessible(true);
                         field.set(parameter, new Date());
                         field.setAccessible(false);
-//						}
                     }
                 } catch (Exception e) {
                     log.error(e.getMessage(), e);

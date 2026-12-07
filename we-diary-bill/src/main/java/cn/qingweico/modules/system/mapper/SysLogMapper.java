@@ -14,7 +14,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
  * 系统日志表 Mapper 接口
  * </p>
  *
- * @Author zhangweijian
+ * @author zhouqingwei
  * @since 2018-12-26
  */
 public interface SysLogMapper extends BaseMapper<SysLog> {

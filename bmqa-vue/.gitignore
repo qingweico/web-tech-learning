@@ -1,0 +1,27 @@
+### IntelliJ IDEA ###
+*.iml
+/.idea/
+/out/
+*.iws
+*.ipr
+
+
+# Package Files
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# File-based project format
+*.iws
+
+# mpeltonen/sbt-idea plugin
+.idea_modules/
+
+/dist/
+/node_modules/
+
+
+/.node-runtime/

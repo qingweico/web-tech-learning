@@ -1,7 +1,7 @@
 package cn.qingweico.modules.shiro.vo;
 
 /**
- * @author zqw
+ * @author zhouqingwei
  */
 public class DefConstants {
 

@@ -67,7 +67,7 @@ public class ImportBaseService {
         } else {
             excelEntity.setFormat(excel.format());
         }
-        excelEntity.setDict(excel.dict());
+        excelEntity.setDict(StringUtils.defaultIfBlank(excel.dicCode(), excel.dict()));
         excelEntity.setEnumImportMethod(excel.enumImportMethod());
         if (getMethods != null) {
             List<Method> newMethods = new ArrayList<Method>();

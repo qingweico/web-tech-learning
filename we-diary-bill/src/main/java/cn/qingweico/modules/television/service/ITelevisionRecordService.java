@@ -9,8 +9,7 @@ import java.util.Map;
 /**
  * 追剧记录服务接口
  *
- * @author zqw
- * @date 2025/01/XX
+ * @author zhouqingwei
  */
 public interface ITelevisionRecordService extends IService<TelevisionRecord> {
 
@@ -29,6 +28,8 @@ public interface ITelevisionRecordService extends IService<TelevisionRecord> {
      * @return 是否成功
      */
     boolean updateRecord(TelevisionRecord record);
+
+    boolean deleteRecords(List<String> ids, String userId);
 
     /**
      * 查询评分前十的影视

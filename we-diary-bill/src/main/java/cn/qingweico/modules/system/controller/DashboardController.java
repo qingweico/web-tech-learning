@@ -5,7 +5,6 @@ import cn.qingweico.common.aspect.annotation.AutoLog;
 import cn.qingweico.common.system.base.controller.SuperController;
 import cn.qingweico.modules.bill.entity.BillRecord;
 import cn.qingweico.modules.bill.service.IBillRecordService;
-import cn.qingweico.modules.system.service.ISysUserService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -32,8 +31,6 @@ public class DashboardController extends SuperController {
 
     @Resource
     private IBillRecordService billRecordService;
-    @Resource
-    private ISysUserService sysUserService;
 
 
     /**

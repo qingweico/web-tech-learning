@@ -1,12 +1,6 @@
 package cn.qingweico.common.exception;
 
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
-import com.alibaba.fastjson.parser.Feature;
-import com.google.common.collect.Maps;
 import cn.qingweico.common.api.vo.Result;
-import cn.qingweico.common.system.util.R;
-import cn.qingweico.common.util.ResultCode;
 import org.springframework.boot.autoconfigure.web.ErrorProperties;
 import org.springframework.boot.autoconfigure.web.servlet.error.BasicErrorController;
 import org.springframework.boot.web.servlet.error.DefaultErrorAttributes;
@@ -20,6 +14,7 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.util.Map;
+import java.util.LinkedHashMap;
 
 
 /**
@@ -31,23 +26,15 @@ public class BaseErrorControllerImpl extends BasicErrorController {
 
     @Override
     public ResponseEntity<Map<String, Object>> error(HttpServletRequest request) {
-        ErrorProperties errorProperties = this.getErrorProperties();
-        errorProperties.setIncludeException(true);
-        errorProperties.setIncludeMessage(ErrorProperties.IncludeAttribute.ALWAYS);
-
-        Map<String, Object> body = getErrorAttributes(request, getErrorAttributeOptions(request, MediaType.ALL));
-        Object attribute = request.getAttribute("javax.servlet.error.exception");
-
-        if (null != attribute) {
-            body = Maps.newHashMap();
-            String jsonStr = JSONObject.parseObject(JSON.toJSONString(attribute), JSONObject.class, Feature.DisableSpecialKeyDetect).getJSONObject("cause").getString("message");
-            body.putAll(JSON.parseObject(JSON.toJSONString(Result.error(JSONObject.parseObject(jsonStr).getInteger("code"), JSONObject.parseObject(jsonStr).getString("message")))));
-            return new ResponseEntity<>(body, HttpStatus.OK);
-        }
-
-        body.putAll(JSON.parseObject(JSON.toJSONString(R.error(ResultCode.INTERNAL_SERVER_ERROR, String.valueOf(body.getOrDefault("message", ""))))));
-
-        return new ResponseEntity<>(body, getStatus(request));
+        HttpStatus status = getStatus(request);
+        String message = status == HttpStatus.NOT_FOUND ? "请求的资源不存在" : "请求处理失败";
+        Result<?> error = Result.error(status.value(), message);
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("success", error.isSuccess());
+        body.put("code", error.getCode());
+        body.put("message", error.getMessage());
+        body.put("timestamp", error.getTimestamp());
+        return new ResponseEntity<>(body, status);
     }
 
 

@@ -56,7 +56,7 @@ public class SysDictItem implements Serializable {
     /**
      * 排序
      */
-    @Excel(name = "排序", width = 15,type=4)
+    @Excel(name = "排序", width = 15, type = 10)
     private Integer sortOrder;
 
 

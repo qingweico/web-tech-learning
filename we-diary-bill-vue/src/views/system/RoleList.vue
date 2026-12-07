@@ -32,11 +32,9 @@
     <div class="table-operator"  style="margin-top: 5px">
       <a-button @click="handleAdd" type="primary" icon="plus">新增</a-button>
       <a-button type="primary" icon="download" @click="handleExportXls('角色信息')">导出</a-button>
-      <!-- <a-upload name="file" :showUploadList="false" :multiple="false" :headers="tokenHeader" :action="importExcelUrl" @change="handleImportExcel">
-              <a-button type="primary" icon="import">导入</a-button>
+      <a-upload accept=".xls,.xlsx" :showUploadList="false" :customRequest="handleImportExcel">
+        <a-button type="primary" icon="import">导入</a-button>
       </a-upload>
-<a-button type="primary" icon="download" @click="handleExportXlsTmpl(description)">导入模板下载</a-button>
- -->
 
       <a-dropdown v-if="selectedRowKeys.length > 0">
         <a-menu slot="overlay">
@@ -170,13 +168,8 @@
           delete: "/sys/role/delete",
           deleteBatch: "/sys/role/deleteBatch",
           exportXlsUrl: "/sys/role/exportXls",
-          importExcelUrl: "sys/role/importExcel",
+          importExcelUrl: "/sys/role/importExcel",
         },
-      }
-    },
-    computed: {
-      importExcelUrl: function(){
-        return `${window._CONFIG['domianURL']}/${this.url.importExcelUrl}`;
       }
     },
     methods: {

@@ -30,6 +30,7 @@
 <script>
 import GlobalLayout from '@/components/page/GlobalLayout'
 import Contextmenu from '@/components/menu/Contextmenu'
+import { isNavigationFailure, NavigationFailureType } from 'vue-router'
 import { mixin, mixinDevice } from '@/utils/mixin.js'
 
 const indexKey = '/dashboard/analysis'
@@ -97,11 +98,13 @@ export default {
       }
     },
     activePage: function(key) {
-      let index = this.linkList.lastIndexOf(key)
-      let waitRouter = this.pageList[index]
-      // console.log(waitRouter, 'waitRouter')
-      this.$router.push(Object.assign({}, waitRouter))
-      // this.$router.push(waitRouter));
+      if (!this.linkList.includes(key) || key === this.$route.fullPath) return
+
+      this.$router.push(key).catch((error) => {
+        if (!isNavigationFailure(error, NavigationFailureType.duplicated)) {
+          this.$message.error(error.message)
+        }
+      })
     },
     multipage: function(newVal) {
       if (!newVal) {

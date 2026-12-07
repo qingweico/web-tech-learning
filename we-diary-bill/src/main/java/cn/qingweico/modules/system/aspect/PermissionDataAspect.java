@@ -10,7 +10,6 @@ import cn.qingweico.modules.system.entity.SysPermission;
 import cn.qingweico.modules.system.entity.SysPermissionDataRule;
 import cn.qingweico.modules.system.service.ISysPermissionDataRuleService;
 import cn.qingweico.modules.system.service.ISysPermissionService;
-import cn.qingweico.modules.system.service.ISysUserService;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -30,8 +29,7 @@ import java.util.List;
  * 数据权限切面处理类
  * 当被请求的方法有注解PermissionData时,会在往当前request中写入数据权限信息
  *
- * @Date 2019年4月10日
- * @Version: 1.0
+ * @date 2019-04-10
  */
 @Aspect
 @Component
@@ -42,8 +40,6 @@ public class PermissionDataAspect {
     private ISysPermissionService sysPermissionService;
     @Resource
     private ISysPermissionDataRuleService sysPermissionDataRuleService;
-    @Resource
-    private ISysUserService sysUserService;
 
     @Pointcut("@annotation(cn.qingweico.common.aspect.annotation.PermissionData)")
     public void pointCut() {

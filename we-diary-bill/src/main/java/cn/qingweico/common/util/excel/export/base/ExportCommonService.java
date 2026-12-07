@@ -72,8 +72,7 @@ public class ExportCommonService {
         excelEntity.setType(excel.type());
         getExcelField(targetId, field, excelEntity, excel, pojoClass, excelGroup);
         if (getMethods != null) {
-            List<Method> newMethods = new ArrayList<Method>();
-            newMethods.addAll(getMethods);
+            List<Method> newMethods = new ArrayList<>(getMethods);
             newMethods.add(excelEntity.getMethod());
             excelEntity.setMethods(newMethods);
         }
@@ -87,14 +86,11 @@ public class ExportCommonService {
             temp = format.parse(value.toString());
         } else if (value instanceof Date) {
             temp = (Date) value;
-        } else if (value instanceof Instant) {
-            Instant instant = (Instant) value;
+        } else if (value instanceof Instant instant) {
             temp = Date.from(instant);
-        } else if (value instanceof LocalDate) {
-            LocalDate localDate = (LocalDate) value;
+        } else if (value instanceof LocalDate localDate) {
             temp = Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
-        } else if (value instanceof LocalDateTime) {
-            LocalDateTime localDateTime = (LocalDateTime) value;
+        } else if (value instanceof LocalDateTime localDateTime) {
             temp = Date.from(localDateTime.atZone(ZoneId.systemDefault()).toInstant());
         } else if (value instanceof java.sql.Date) {
             temp = new Date(((java.sql.Date) value).getTime());
@@ -119,7 +115,7 @@ public class ExportCommonService {
             return null;
         }
         if (!NumberUtils.isNumber(value.toString())) {
-            LOGGER.error("data want num format ,but is not num, value is:" + value);
+            LOGGER.error("data want num format ,but is not num, value is:{}", value);
             return null;
         }
         Double d = Double.parseDouble(value.toString());
@@ -264,7 +260,7 @@ public class ExportCommonService {
         excelEntity.setMethod(PoiReflectorUtil.fromCache(pojoClass).getGetMethod(field.getName()));
         excelEntity.setNumFormat(excel.numFormat());
         excelEntity.setColumnHidden(excel.isColumnHidden());
-        excelEntity.setDict(excel.dict());
+        excelEntity.setDict(StringUtils.defaultIfBlank(excel.dicCode(), excel.dict()));
         excelEntity.setEnumExportField(excel.enumExportField());
         excelEntity.setTimezone(excel.timezone());
         if (excelGroup != null) {

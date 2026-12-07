@@ -12,5 +12,4 @@ package cn.qingweico.common.util.excel.graph.constant;
 public interface ExcelGraphElementType
 {
 	public static final Integer STRING_TYPE =1;
-	public static final Integer NUMERIC_TYPE =2;
 }

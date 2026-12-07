@@ -34,32 +34,39 @@ import cn.qingweico.modules.system.service.ISysUserRoleService;
 import cn.qingweico.modules.system.service.ISysUserService;
 import cn.qingweico.modules.system.vo.SysUserPasswordVO;
 import cn.qingweico.modules.system.vo.SysUserRoleVO;
+import cn.qingweico.common.util.CacheUtil;
+import cn.qingweico.modules.shiro.vo.DefConstants;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.shiro.SecurityUtils;
+import org.apache.shiro.authz.UnauthorizedException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.multipart.MultipartHttpServletRequest;
 import org.springframework.web.servlet.ModelAndView;
+import org.apache.shiro.authz.annotation.RequiresRoles;
+import org.springframework.dao.DuplicateKeyException;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.io.IOException;
 import java.util.*;
+import java.io.InputStream;
 
 /**
  * <p>
  * 用户表 前端控制器
  * </p>
  *
- * @Author scott
+ * @author zhouqingwei
  * @since 2018-12-20
  */
 @Slf4j
 @RestController
 @RequestMapping("/sys/user")
 public class SysUserController {
+
+    @Resource
+    private CacheUtil cacheUtil;
 
     @Resource
     private ISysBaseAPI sysBaseAPI;
@@ -126,12 +133,12 @@ public class SysUserController {
         return result;
     }
 
+	@RequiresRoles("admin")
 	@RequestMapping(value = "/add", method = RequestMethod.POST)
     @OperationLogDetail(detail ="用户管理, 添加",level= LogLevelType.ONE,operationType = OperationType.INSERT,operationUnit = OperationUnit.USER)
     public Result<SysUser> add(@RequestBody JSONObject jsonObject) {
 		Result<SysUser> result = new Result<SysUser>();
 		String selectedRoles = jsonObject.getString("selectedroles");
-		String selectedDeparts = jsonObject.getString("selecteddeparts");
 		try {
             SysUser user = JSON.parseObject(jsonObject.toJSONString(), SysUser.class);
             //设置创建时间
@@ -156,6 +163,20 @@ public class SysUserController {
 	@RequestMapping(value = "/edit", method = RequestMethod.PUT)
     @OperationLogDetail(detail ="用户管理, 编辑",level= LogLevelType.ONE,operationType = OperationType.UPDATE,operationUnit = OperationUnit.USER)
     public Result<SysUser> edit(@RequestBody JSONObject jsonObject) {
+        if (!SecurityUtils.getSubject().hasRole("admin")) {
+            LoginUser principal = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+            if (!principal.getId().equals(jsonObject.getString("id"))) {
+                throw new UnauthorizedException("只能修改自己的个人资料");
+            }
+            SysUser profile = new SysUser().setId(principal.getId())
+                    .setAvatar(jsonObject.getString("avatar"))
+                    .setBirthday(jsonObject.getDate("birthday"))
+                    .setSex(jsonObject.getInteger("sex"))
+                    .setEmail(jsonObject.getString("email"))
+                    .setPhone(jsonObject.getString("phone"))
+                    .setLastUpd(new Date());
+            return sysUserService.updateById(profile) ? Result.ok("修改成功!") : Result.error("个人资料更新失败");
+        }
 		Result<SysUser> result = new Result<SysUser>();
 		try {
 			SysUser sysUser = sysUserService.getById(jsonObject.getString("id"));
@@ -169,7 +190,6 @@ public class SysUserController {
 				user.setPassword(sysUser.getPassword());
 				user.setSignature(RASUtil.sign(sysUser.getUsername()));
 				String roles = jsonObject.getString("selectedroles");
-                String departs = jsonObject.getString("selecteddeparts");
                 if (StringUtils.isNotEmpty(roles)) {
                     sysUserService.editUserWithRole(user, roles);
                 }
@@ -187,6 +207,7 @@ public class SysUserController {
 	/**
 	 * 删除用户
 	 */
+	@RequiresRoles("admin")
 	@RequestMapping(value = "/delete", method = RequestMethod.DELETE)
     @OperationLogDetail(detail ="用户管理, 删除",level= LogLevelType.ONE,operationType = OperationType.DELETE,operationUnit = OperationUnit.USER)
     public Result<SysUser> delete(@RequestParam(name="id",required=true) String id) {
@@ -212,6 +233,7 @@ public class SysUserController {
 	/**
 	 * 批量删除用户
 	 */
+	@RequiresRoles("admin")
 	@RequestMapping(value = "/deleteBatch", method = RequestMethod.DELETE)
     @OperationLogDetail(detail ="用户管理, 批量删除",level= LogLevelType.ONE,operationType = OperationType.DELETE,operationUnit = OperationUnit.USER)
     public Result<SysUser> deleteBatch(@RequestParam(name="ids",required=true) String ids) {
@@ -238,6 +260,7 @@ public class SysUserController {
 	 * @param jsonObject
 	 * @return
 	 */
+	@RequiresRoles("admin")
 	@RequestMapping(value = "/frozenBatch", method = RequestMethod.PUT)
     @OperationLogDetail(detail ="用户管理, 冻结/解冻",level= LogLevelType.ONE,operationType = OperationType.UPDATE,operationUnit = OperationUnit.USER)
     public Result<SysUser> frozenBatch(@RequestBody JSONObject jsonObject) {
@@ -341,24 +364,30 @@ public class SysUserController {
     /**
      * 修改密码
      */
+    @RequiresRoles("admin")
     @RequestMapping(value = "/changPassword", method = RequestMethod.PUT)
     @OperationLogDetail(detail ="用户管理, 修改密码",level= LogLevelType.ONE,operationType = OperationType.UPDATE,operationUnit = OperationUnit.USER)
-    public Result<SysUser> changPassword(@RequestBody SysUserPasswordVO sysUserPasswordVO) {
-        Result<SysUser> result = new Result<SysUser>();
-      SysUser  sysUser = this.sysUserService.getOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getUsername, sysUserPasswordVO.getUsername()));
-        if (sysUser == null) {
-            result.error500("未找到对应实体");
-        } else {
-
-            String salt = oConvertUtils.randomGen(8);
-            sysUser.setSalt(salt);
-            String passwordEncodes = PasswordUtil.encrypt(sysUser.getUsername(), sysUserPasswordVO.getConfirm(), salt);
-            sysUser.setPassword(passwordEncodes);
-            this.sysUserService.updateById(sysUser);
-            result.setResult(sysUser);
-            result.success("密码修改完成！");
+    public Result<SysUser> changPassword(@RequestBody SysUserPasswordVO passwordChange, HttpServletResponse response) {
+        if (StringUtils.isBlank(passwordChange.getPassword())
+                || !passwordChange.getPassword().equals(passwordChange.getConfirm())) {
+            return Result.error("请输入新密码并正确确认");
         }
-        return result;
+        SysUser user = sysUserService.getUserByName(passwordChange.getUsername());
+        if (user == null) {
+            return Result.error("未找到该用户");
+        }
+        String salt = oConvertUtils.randomGen(8);
+        String password = PasswordUtil.encrypt(user.getUsername(), passwordChange.getPassword(), salt);
+        if (!sysUserService.updateById(new SysUser().setId(user.getId()).setSalt(salt).setPassword(password))) {
+            return Result.error("密码重置失败");
+        }
+        LoginUser principal = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        if (user.getId().equals(principal.getId())) {
+            refreshPasswordSession(user, password, response);
+        } else {
+            cacheUtil.delete(CommonConstant.TOKEN_CACHE_NAME, CommonConstant.PREFIX_USER_TOKEN + user.getId());
+        }
+        return Result.ok("密码修改完成！");
     }
 
 
@@ -409,39 +438,39 @@ public class SysUserController {
      * @param response
      * @return
      */
+    @RequiresRoles("admin")
     @RequestMapping(value = "/importExcel", method = RequestMethod.POST)
-    public Result<?> importExcel(HttpServletRequest request, HttpServletResponse response) {
-        MultipartHttpServletRequest multipartRequest = (MultipartHttpServletRequest) request;
-        Map<String, MultipartFile> fileMap = multipartRequest.getFileMap();
-        for (Map.Entry<String, MultipartFile> entity : fileMap.entrySet()) {
-            // 获取上传文件对象
-            MultipartFile file = entity.getValue();
-            ImportParams params = ImportParams.builder().build();
-            params.setTitleRows(2);
-            params.setHeadRows(1);
-            params.setNeedSave(true);
-            try {
-                List<SysUser> listSysUsers = ExcelImportUtil.importExcel(file.getInputStream(), SysUser.class, params);
-                for (SysUser sysUserExcel : listSysUsers) {
-                    if (sysUserExcel.getPassword() == null) {
-                        // 密码默认为“123456”
-                        sysUserExcel.setPassword("123456");
-                    }
-                    sysUserService.save(sysUserExcel);
-                }
-                return Result.ok("文件导入成功！数据行数: " + listSysUsers.size());
-            } catch (Exception e) {
-                log.error(e.getMessage(),e);
-                return Result.error("抱歉! 您导入的数据中用户名已经存在.");
-            } finally {
-                try {
-                    file.getInputStream().close();
-                } catch (IOException e) {
-                	log.error(e.getMessage(), e);
-                }
+    public Result<?> importExcel(@RequestParam("file") MultipartFile file) {
+        ImportParams params = new ImportParams();
+        params.setTitleRows(2);
+        params.setHeadRows(1);
+        try (InputStream stream = file.getInputStream()) {
+            List<SysUser> users = ExcelImportUtil.importExcel(stream, SysUser.class, params);
+            if (users.isEmpty()) {
+                return Result.error("导入文件没有用户数据");
             }
+            for (SysUser user : users) {
+                if (StringUtils.isBlank(user.getUsername()) || StringUtils.isBlank(user.getRealname())) {
+                    return Result.error("登录账号和真实姓名不能为空");
+                }
+                String salt = oConvertUtils.randomGen(8);
+                user.setSalt(salt);
+                user.setPassword(PasswordUtil.encrypt(user.getUsername(), UUID.randomUUID().toString(), salt));
+                user.setSignature(RASUtil.sign(user.getUsername()));
+                user.setStatus(1);
+                user.setDelFlag("0");
+                user.setCreated(new Date());
+            }
+            if (!sysUserService.saveBatch(users)) {
+                return Result.error("保存用户失败");
+            }
+            return Result.ok("成功导入 " + users.size() + " 个用户，请为新用户分配角色并设置初始密码");
+        } catch (DuplicateKeyException e) {
+            return Result.error("导入文件中存在重复的登录账号");
+        } catch (Exception e) {
+            log.error("导入用户失败", e);
+            return Result.error("用户导入失败，请检查文件格式和内容");
         }
-        return Result.error("文件导入失败！");
     }
 
     /**
@@ -465,37 +494,39 @@ public class SysUserController {
 	 */
 	@RequestMapping(value = "/updatePassword", method = RequestMethod.PUT)
     @OperationLogDetail(detail ="用户管理, 首页密码修改",level= LogLevelType.ONE,operationType = OperationType.UPDATE,operationUnit = OperationUnit.USER)
-    public Result<SysUser> changPassword(@RequestBody JSONObject json) {
-		Result<SysUser> result = new Result<SysUser>();
-		String username = json.getString("username");
-		String oldpassword = json.getString("oldpassword");
-		SysUser user = this.sysUserService.getOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getUsername, username));
-		if(user==null) {
-			result.error500("未找到用户!");
-			return result;
-		}
-		String passwordEncode = PasswordUtil.encrypt(username, oldpassword, user.getSalt());
-		if(!user.getPassword().equals(passwordEncode)) {
-			result.error500("旧密码输入错误!");
-			return result;
-		}
+    public Result<SysUser> changPassword(@RequestBody JSONObject json, HttpServletResponse response) {
+        LoginUser principal = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        SysUser user = sysUserService.getById(principal.getId());
+        String oldPassword = json.getString("oldpassword");
+        if (user == null || StringUtils.isEmpty(oldPassword)
+                || !Objects.equals(user.getPassword(), PasswordUtil.encrypt(user.getUsername(), oldPassword, user.getSalt()))) {
+            return Result.error("旧密码输入错误");
+        }
 
-		String password = json.getString("password");
-		String confirmpassword = json.getString("confirmpassword");
-		if(oConvertUtils.isEmpty(password)) {
-			result.error500("新密码不存在!");
-			return result;
-		}
+        String password = json.getString("password");
+        if (StringUtils.isBlank(password)) {
+            return Result.error("请输入新密码");
+        }
+        if (!password.equals(json.getString("confirmpassword"))) {
+            return Result.error("两次输入密码不一致");
+        }
+        String newPassword = PasswordUtil.encrypt(user.getUsername(), password, user.getSalt());
+        boolean updated = sysUserService.update(new SysUser().setPassword(newPassword), new LambdaQueryWrapper<SysUser>()
+                .eq(SysUser::getId, user.getId()).eq(SysUser::getPassword, user.getPassword()));
+        if (!updated) {
+            return Result.error("密码已变更，请重新输入旧密码");
+        }
 
-		if(!password.equals(confirmpassword)) {
-			result.error500("两次输入密码不一致!");
-			return result;
-		}
-		String newpassword = PasswordUtil.encrypt(username, password, user.getSalt());
-		this.sysUserService.update(new SysUser().setPassword(newpassword), new LambdaQueryWrapper<SysUser>().eq(SysUser::getId, user.getId()));
-		result.success("密码修改完成！");
-		return result;
-	}
+        refreshPasswordSession(user, newPassword, response);
+        return Result.ok("密码修改成功");
+    }
+
+    private void refreshPasswordSession(SysUser user, String password, HttpServletResponse response) {
+        String token = JwtUtil.sign(user.getUsername(), user.getId(), "", "", password);
+        cacheUtil.put(CommonConstant.TOKEN_CACHE_NAME, CommonConstant.PREFIX_USER_TOKEN + user.getId(), token);
+        response.setHeader(DefConstants.X_ACCESS_TOKEN, token);
+        response.setHeader("Access-Control-Expose-Headers", DefConstants.X_ACCESS_TOKEN);
+    }
 
     @RequestMapping(value = "/userRoleList", method = RequestMethod.GET)
     public Result<IPage<SysUser>> userRoleList(@RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
@@ -536,6 +567,7 @@ public class SysUserController {
      * @param
      * @return
      */
+    @RequiresRoles("admin")
     @RequestMapping(value = "/addSysUserRole", method = RequestMethod.POST)
     @OperationLogDetail(detail ="用户管理, 角色添加用户",level= LogLevelType.ONE,operationType = OperationType.INSERT,operationUnit = OperationUnit.USER)
     public Result<String> addSysUserRole(@RequestBody SysUserRoleVO sysUserRoleVO) {
@@ -567,6 +599,7 @@ public class SysUserController {
      * @param
      * @return
      */
+    @RequiresRoles("admin")
     @RequestMapping(value = "/deleteUserRole", method = RequestMethod.DELETE)
     @OperationLogDetail(detail ="用户管理, 删除指定角色的用户",level= LogLevelType.ONE,operationType = OperationType.DELETE,operationUnit = OperationUnit.USER)
     public Result<SysUserRole> deleteUserRole(@RequestParam(name="roleId") String roleId,
@@ -591,6 +624,7 @@ public class SysUserController {
      * @param
      * @return
      */
+    @RequiresRoles("admin")
     @RequestMapping(value = "/deleteUserRoleBatch", method = RequestMethod.DELETE)
     @OperationLogDetail(detail ="用户管理, 批量删除指定角色的用户",level= LogLevelType.ONE,operationType = OperationType.DELETE,operationUnit = OperationUnit.USER)
     public Result<SysUserRole> deleteUserRoleBatch(

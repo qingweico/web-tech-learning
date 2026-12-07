@@ -12,7 +12,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
  * 角色表 服务实现类
  * </p>
  *
- * @Author scott
+ * @author zhouqingwei
  * @since 2018-12-19
  */
 @Service

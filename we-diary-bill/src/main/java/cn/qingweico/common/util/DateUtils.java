@@ -22,7 +22,6 @@ public class DateUtils extends PropertyEditorSupport {
     public static final SimpleDateFormat yyyymmddhhmmss = new SimpleDateFormat("yyyyMMddHHmmss");
     public static final SimpleDateFormat short_time_sdf = new SimpleDateFormat("HH:mm");
     public static final SimpleDateFormat datetimeFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-    public static final String DATE_TIME_PATTERN = "yyyy-MM-dd HH:mm:ss";
     /**
      * 以毫秒表示的时间
      */
@@ -706,9 +705,8 @@ public class DateUtils extends PropertyEditorSupport {
      *
      * @param seconds 秒数
      * @return java.lang.String
-     * @author jdd孙庆伟
-     * @date 2022/3/12 15:33:49
-     * @version 1.0
+     * @author zhouqingwei
+     * @date 2022-03-12
      */
     public static String secondsTurnDayHourMinuteString(Long seconds) {
         StringBuilder sb = new StringBuilder();
@@ -832,9 +830,8 @@ public class DateUtils extends PropertyEditorSupport {
      *
      * @param time
      * @return java.lang.String
-     * @author jdd孙庆伟
-     * @date 2021/5/24 15:23:40
-     * @version 1.0
+     * @author zhouqingwei
+     * @date 2021-05-24
      */
     public static String qianyiTurnDayHourMinuteString(String time) {
         Integer minute = Integer.parseInt(time);
@@ -890,7 +887,7 @@ public class DateUtils extends PropertyEditorSupport {
      * @param oneDayJudge 一天的判定条件, 1: 以24小时计算一天,2: 以自然日计算一天
      * @return 当天结束时间
      * @date 2021-07-14
-     * @author: liuyaowen
+     * @author zhouqingwei
      */
     public static Date getOneDayEndDate(Date date, int oneDayJudge) {
 
@@ -917,7 +914,7 @@ public class DateUtils extends PropertyEditorSupport {
      * @param date 指定日期时间
      * @return 当天开始时间
      * @date 2021-07-19
-     * @author: liuyaowen
+     * @author zhouqingwei
      */
     public static Date getOneDayStartDate(Date date) {
 
