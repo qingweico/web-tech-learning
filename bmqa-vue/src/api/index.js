@@ -26,10 +26,6 @@ export const DISLIKED_DIALOG = API_BASE_URL + '/api/feedback/disliked'
 
 export const GET_MAX_QA_INDEX_URL = API_BASE_URL + '/api/history/max_qaIndex'
 
-// 路由配置 - 前端页面路由
-export const PDF_TO_WORD_URL = process.env.VUE_APP_PDF_TO_WORD
-
-
 // 创建axios实例
 const api = axios.create({
     timeout: 30000,
