@@ -11,22 +11,15 @@
         <!-- 调整标题和提示语，添加logo -->
         <div class="sidebar-header">
           <div class="logo-title-container">
-            <img src="../assets/styles/logo.png" alt="蓝壮壮" class="app-logo">
+            <img src="../assets/styles/logo.png" alt="问答大模型" class="app-logo">
             <h1 class="app-title">bmqa</h1>
           </div>
-          <p class="app-subtitle">常熟银行私有化问答大模型</p>
+          <p class="app-subtitle">问答大模型</p>
         </div>
 
         <el-button type="primary" class="new-chat-btn" @click="startNewChat">
           <i class="el-icon-chat-dot-round"></i> 开启新对话
         </el-button>
-
-        <!-- 功能导航 -->
-        <div class="function-nav">
-          <el-button type="info" class="function-btn" @click="goToPdfToWord">
-            <i class="el-icon-document"></i> PDF转Word
-          </el-button>
-        </div>
 
         <!-- 对话列表 -->
         <div class="chat-list">
@@ -91,7 +84,7 @@
 
 <script>
 import { mapState, mapActions } from 'vuex'
-import { RENAME_DIALOG, DELETE_DIALOG, PDF_TO_WORD_URL } from '@/api'
+import { RENAME_DIALOG, DELETE_DIALOG } from '@/api'
 
 export default {
   name: 'SideNavbar',
@@ -207,25 +200,6 @@ export default {
     // 切换侧边栏
     toggleSidebar() {
       this.$emit('toggle-sidebar');
-    },
-
-    // 通用跳转方法 - 根据URL类型选择跳转方式
-    navigateTo(url) {
-      if (url.startsWith('http://') || url.startsWith('https://')) {
-        // 外部网站，使用window.open
-        window.open(url, '_blank');
-      } else {
-        // 内部路由，使用Vue Router
-        this.$router.push(url);
-      }
-    },
-
-    goToPdfToWord() {
-      if (!PDF_TO_WORD_URL) {
-        this.$message.warning('未配置 PDF 转 Word 地址');
-        return;
-      }
-      this.navigateTo(PDF_TO_WORD_URL);
     },
 
     // 处理下拉菜单命令
@@ -460,44 +434,6 @@ export default {
       i {
         font-size: 16px;
         margin-right: 6px;
-      }
-    }
-
-    .function-nav {
-      margin-bottom: 20px;
-
-      .function-btn {
-        width: 220px;
-        height: 36px;
-        margin-bottom: 8px;
-        margin-left: 0px;
-        background-color: #f8f9fa !important;
-        border: none !important;
-        color: #495057 !important;
-        font-weight: 500;
-        transition: all 0.3s ease;
-        justify-content: flex-start;
-        text-align: left;
-        padding-left: 16px;
-
-        &:hover {
-          background-color: #e9ecef !important;
-          border: none !important;
-          transform: translateY(-1px);
-          border-radius: 8px;
-          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-        }
-
-        &:active {
-          transform: translateY(0);
-          border-radius: 8px;
-          box-shadow: none;
-        }
-
-        i {
-          font-size: 14px;
-          margin-right: 6px;
-        }
       }
     }
 
