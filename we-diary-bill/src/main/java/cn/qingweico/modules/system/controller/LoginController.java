@@ -12,13 +12,16 @@ import cn.qingweico.common.system.util.JwtUtil;
 import cn.qingweico.common.system.vo.LoginUser;
 import cn.qingweico.common.util.CacheUtil;
 import cn.qingweico.common.util.LoginUserUtils;
+import cn.qingweico.common.util.IPUtils;
 import cn.qingweico.common.util.PasswordUtil;
+import cn.qingweico.common.util.SpringContextUtils;
 import cn.qingweico.common.util.encryption.AesEncryptUtil;
 import cn.qingweico.common.util.encryption.EncryptedString;
 import cn.qingweico.common.util.encryption.RASUtil;
 import cn.qingweico.common.util.oConvertUtils;
 
 import cn.qingweico.modules.system.entity.SysUser;
+import cn.qingweico.modules.system.entity.SysLog;
 import cn.qingweico.modules.system.model.SysLoginModel;
 import cn.qingweico.modules.system.service.ISysLogService;
 import cn.qingweico.modules.system.service.ISysUserService;
@@ -120,7 +123,23 @@ public class LoginController {
         }
         // 用户登录信息
         userInfo(sysUser, result);
+        saveSuccessfulLogin(sysUser);
         return result;
+    }
+
+    private void saveSuccessfulLogin(SysUser user) {
+        try {
+            SysLog sysLog = new SysLog();
+            sysLog.setLogType(CommonConstant.LOG_TYPE_1);
+            sysLog.setLogContent("用户登录成功");
+            sysLog.setUserid(user.getUsername());
+            sysLog.setUsername(user.getRealname());
+            sysLog.setIp(IPUtils.getIpAddr(SpringContextUtils.getHttpServletRequest()));
+            sysLog.setCreated(new Date());
+            logService.save(sysLog);
+        } catch (Exception e) {
+            log.warn("保存登录日志失败", e);
+        }
     }
 
 
