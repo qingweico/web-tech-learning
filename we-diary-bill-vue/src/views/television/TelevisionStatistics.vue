@@ -298,6 +298,9 @@ export default {
             yAxis: {
               type: 'value',
               name: '观看时长（小时）',
+              nameTextStyle: {
+                align: 'left',
+              },
             },
             series: [
               {

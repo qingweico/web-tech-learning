@@ -4,6 +4,9 @@
     {{ displayText }}
   </span>
 
+  <!-- 只读输入框模式 -->
+  <a-input v-else-if="tagType === 'readonly'" :value="displayText" :read-only="true" />
+
   <!-- 标签显示模式 -->
   <a-tag v-else-if="tagType === 'tag'" :title="displayText" :color="computedTagColor" :class="textClass" :disabled="disabled">
     {{ displayText }}

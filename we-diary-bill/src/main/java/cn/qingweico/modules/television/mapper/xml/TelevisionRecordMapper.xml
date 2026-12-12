@@ -33,7 +33,7 @@
         ORDER BY watch_status
     </select>
 
-    <!-- 查询观看时长前十的影视（结束时间减去开始时间，单位：小时） -->
+    <!-- 查询已看完影视的观看时长前十，单位为小时 -->
     <select id="selectTop10ByWatchDuration" resultType="java.util.Map">
         SELECT
             id,
@@ -42,7 +42,8 @@
             end_time,
             ROUND(TIMESTAMPDIFF(SECOND, start_time, end_time) / 3600, 2) AS duration_hours
         FROM television_record
-        WHERE start_time IS NOT NULL
+        WHERE watch_status = 2
+        AND start_time IS NOT NULL
         AND end_time >= start_time
         <if test="userId != null and userId != ''">
             AND created_by = #{userId}

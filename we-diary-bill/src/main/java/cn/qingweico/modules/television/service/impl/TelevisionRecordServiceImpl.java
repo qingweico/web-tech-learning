@@ -1,6 +1,7 @@
 package cn.qingweico.modules.television.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import cn.qingweico.modules.television.entity.TelevisionRecord;
 import cn.qingweico.modules.television.entity.TelevisionRecordTag;
@@ -51,14 +52,21 @@ public class TelevisionRecordServiceImpl extends ServiceImpl<TelevisionRecordMap
         if (existing == null) {
             return false;
         }
-        if (record.getStartTime() != null || record.getEndTime() != null) {
-            Date start = record.getStartTime() == null ? existing.getStartTime() : record.getStartTime();
-            Date end = record.getEndTime() == null ? existing.getEndTime() : record.getEndTime();
-            validateWatchDates(start, end);
-        }
+        boolean startTimeProvided = record.isStartTimeProvided();
+        boolean endTimeProvided = record.isEndTimeProvided();
+        Date startTime = startTimeProvided ? record.getStartTime() : existing.getStartTime();
+        Date endTime = endTimeProvided ? record.getEndTime() : existing.getEndTime();
+        validateWatchDates(startTime, endTime);
+        record.setWatchStatus(resolveWatchStatus(startTime, endTime));
+
+        LambdaUpdateWrapper<TelevisionRecord> updateWrapper = new LambdaUpdateWrapper<TelevisionRecord>()
+                .eq(TelevisionRecord::getId, record.getId())
+                .eq(TelevisionRecord::getCreatedBy, record.getLastUpdBy())
+                .set(startTimeProvided && startTime == null, TelevisionRecord::getStartTime, null)
+                .set(endTimeProvided && endTime == null, TelevisionRecord::getEndTime, null);
         record.setCreatedBy(null);
         record.setCreated(null);
-        boolean updated = updateById(record);
+        boolean updated = update(record, updateWrapper);
         if (updated && record.getTagIds() != null) {
             recordTagMapper.delete(new LambdaQueryWrapper<TelevisionRecordTag>()
                     .eq(TelevisionRecordTag::getRecordId, record.getId()));
@@ -88,6 +96,13 @@ public class TelevisionRecordServiceImpl extends ServiceImpl<TelevisionRecordMap
             throw new IllegalStateException("追剧记录已变更，请刷新后重试");
         }
         return true;
+    }
+
+    private int resolveWatchStatus(Date startTime, Date endTime) {
+        if (startTime == null) {
+            return 0;
+        }
+        return endTime == null ? 1 : 2;
     }
 
     private void validateWatchDates(Date start, Date end) {

@@ -295,10 +295,7 @@ export const JeecgListMixin = {
         this.$message.warning('请选择一条记录！');
         return;
       } else {
-        var ids = "";
-        for (var a = 0; a < this.selectedRowKeys.length; a++) {
-          ids += this.selectedRowKeys[a] + ",";
-        }
+        const ids = this.selectedRowKeys.join(",");
         var that = this;
         this.$confirm({
           title: "确认删除",

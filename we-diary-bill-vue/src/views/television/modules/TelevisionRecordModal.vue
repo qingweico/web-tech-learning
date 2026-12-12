@@ -34,11 +34,19 @@
           <a-col :span="12">
             <a-form-item label="观看状态" :labelCol="labelCol" :wrapperCol="wrapperCol">
               <JDictSelectTag
+                v-if="model.id"
+                key="calculated-watch-status"
+                dict-code="watch_status"
+                type="readonly"
+                :value="resolveWatchStatus(form.getFieldValue('startTime'), form.getFieldValue('endTime'))"
+              />
+              <JDictSelectTag
+                v-else
+                key="selected-watch-status"
                 dict-code="watch_status"
                 placeholder="请选择观看状态"
                 type="select"
-                v-model="form.watchStatus"
-                @input="watchStatusChange"
+                :trigger-change="true"
                 v-decorator="['watchStatus', { rules: [{ required: true, message: '请选择观看状态!' }] }]"
               />
             </a-form-item>
@@ -162,7 +170,6 @@ export default {
         this.form.setFieldsValue({
           name: record.name || undefined,
           episode: record.episode !== undefined ? record.episode : 0,
-          watchStatus: record.watchStatus !== undefined ? record.watchStatus : undefined,
           rating: record.rating !== undefined ? record.rating : undefined,
           categoryId: record.categoryId || undefined,
           tagIds: record.tagIds || [],
@@ -181,14 +188,16 @@ export default {
       this.form.validateFields((err, values) => {
         if (!err) {
           that.confirmLoading = true
-          let formData = Object.assign(this.model, values)
+          const formData = Object.assign({}, this.model, values)
           formData.startTime = formData.startTime ? formData.startTime.format('YYYY-MM-DD HH:mm:ss') : null
           formData.endTime = formData.endTime ? formData.endTime.format('YYYY-MM-DD HH:mm:ss') : null
 
           let obj
           if (!this.model.id) {
+            formData.watchStatus = Number(values.watchStatus)
             obj = addRecord(formData)
           } else {
+            delete formData.watchStatus
             obj = editRecord(formData)
           }
           obj
@@ -207,6 +216,12 @@ export default {
         }
       })
     },
+    resolveWatchStatus(startTime, endTime) {
+      if (!startTime) {
+        return '0'
+      }
+      return endTime ? '2' : '1'
+    },
     handleCancel() {
       this.close()
     },
@@ -223,9 +238,6 @@ export default {
           this.tagList = res.result
         }
       })
-    },
-    watchStatusChange(value) {
-      this.form.setFieldsValue({ watchStatus: value })
     },
     filterOption(input, option) {
       return option.componentOptions.children[0].text.toLowerCase().indexOf(input.toLowerCase()) >= 0
